@@ -149,6 +149,11 @@ Modelo: 6851 parámetros (26.8 KB en float32), ~13 376 FLOPs por pasada.
   contenido técnico. El resumen y los términos índice son nuevos (el original no los tenía). Se
   corrigieron detalles de forma: viñetas duplicadas, «calculated» → «calculado», símbolos φ, θ, ψ y
   subíndices.
+- Se citaron en el texto las cuatro referencias que estaban en la lista sin cita (Ullah *et al.*,
+  Mechali *et al.*, Wang *et al.* — vuelo acrobático — y Saviolo *et al.*) y la lista se renumeró
+  por orden de primera aparición, como pide IEEE. Equivalencia (número anterior → nuevo):
+  1→1, 2→2, 3→3, 23→4, 4→5, 5→6, 22→7, 6→8, 7→9, 8→10, 9→11, 10→12, 11→13, 12→14, 13→15,
+  24→16, 14→17, 21→18, 15→19, 16→20, 17→21, 18→22, 19→23, 20→24.
 - Se eliminaron `Modelado_Dinamico_PAE-X450_IEEE.pdf` (otra versión de la propuesta) y una primera
   conversión hecha por error a partir de otro documento. Ambos siguen en el historial de git.
 - [AVANCE.md](AVANCE.md) ahora sigue los 5 objetivos específicos de la propuesta oficial e

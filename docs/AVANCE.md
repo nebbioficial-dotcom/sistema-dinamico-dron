@@ -84,7 +84,8 @@ Son puntos que conviene **ajustar en el texto de la propuesta** o justificar en 
    «datos reales / experimentales de vuelo», pero los 100 vuelos son simulados (QuadSIM-PRIMBIO).
 5. **FLOPs:** «~7000 FLOPs» equivale a ~6 690 multiplicaciones-suma (≈ 13 376 FLOPs contando 2).
 6. **Salida:** la propuesta escribe Y_k = [p_k, q_k, r_k]; la red predice ω en **k+1**.
-7. **Referencias [21]–[24]** aparecen en la lista pero no se citan en el texto.
+7. ~~Referencias [21]–[24] sin citar en el texto~~ → **resuelto**: ahora se citan y la lista se
+   renumeró por orden de aparición (estilo IEEE).
 
 ## Siguientes pasos
 
