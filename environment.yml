@@ -1,0 +1,10 @@
+name: sistema-dinamico-dron
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.11
+  - numpy>=1.26
+  - pip
+  - pip:
+      - torch>=2.2

@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.vs/
+.vscode/
+*.pyproj.user
+.venv/
+venv/

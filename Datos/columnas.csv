@@ -1,0 +1,58 @@
+nombre,unidad,marco,descripcion
+t,s,-,Tiempo desde el inicio del vuelo
+pwm_1,us,-,"Ancho de pulso del motor 1 (1000 = apagado, 2000 = máximo), promedio del aplicado entre t y t + dt"
+pwm_2,us,-,"Ancho de pulso del motor 2 (1000 = apagado, 2000 = máximo), promedio del aplicado entre t y t + dt"
+pwm_3,us,-,"Ancho de pulso del motor 3 (1000 = apagado, 2000 = máximo), promedio del aplicado entre t y t + dt"
+pwm_4,us,-,"Ancho de pulso del motor 4 (1000 = apagado, 2000 = máximo), promedio del aplicado entre t y t + dt"
+rpm_1,rpm,-,Velocidad real del rotor 1
+rpm_2,rpm,-,Velocidad real del rotor 2
+rpm_3,rpm,-,Velocidad real del rotor 3
+rpm_4,rpm,-,Velocidad real del rotor 4
+pos_n,m,NED,"Posición real, norte"
+pos_e,m,NED,"Posición real, este"
+pos_d,m,NED,"Posición real, abajo (altura = -pos_d)"
+vel_n,m/s,NED,"Velocidad real, norte"
+vel_e,m/s,NED,"Velocidad real, este"
+vel_d,m/s,NED,"Velocidad real, abajo"
+vel_u,m/s,FRD,"Velocidad real en ejes cuerpo, adelante"
+vel_v,m/s,FRD,"Velocidad real en ejes cuerpo, derecha"
+vel_w,m/s,FRD,"Velocidad real en ejes cuerpo, abajo"
+q_w,-,NED->FRD,Cuaternión de actitud real (parte escalar)
+q_x,-,NED->FRD,"Cuaternión, componente x"
+q_y,-,NED->FRD,"Cuaternión, componente y"
+q_z,-,NED->FRD,"Cuaternión, componente z"
+roll,rad,-,Alabeo real (Euler ZYX)
+pitch,rad,-,Cabeceo real
+yaw,rad,-,"Rumbo real, en (-pi, pi]"
+p,rad/s,FRD,"Velocidad angular real, eje x"
+q,rad/s,FRD,"Velocidad angular real, eje y"
+r,rad/s,FRD,"Velocidad angular real, eje z"
+acc_n,m/s^2,NED,"Aceleración lineal real instantánea, norte"
+acc_e,m/s^2,NED,"Aceleración lineal real instantánea, este"
+acc_d,m/s^2,NED,"Aceleración lineal real instantánea, abajo (incluye gravedad)"
+dp,rad/s^2,FRD,"Aceleración angular real instantánea, eje x"
+dq,rad/s^2,FRD,"Aceleración angular real instantánea, eje y"
+dr,rad/s^2,FRD,"Aceleración angular real instantánea, eje z"
+empuje,N,FRD,Empuje total de los rotores (hacia -z del cuerpo)
+tau_x,N m,FRD,"Momento de los rotores, eje x"
+tau_y,N m,FRD,"Momento de los rotores, eje y"
+tau_z,N m,FRD,"Momento de los rotores, eje z"
+gyro_x,rad/s,FRD,"Giroscopio (ruido, sesgo, vibración, retardo de 2 ms)"
+gyro_y,rad/s,FRD,"Giroscopio, eje y"
+gyro_z,rad/s,FRD,"Giroscopio, eje z"
+acc_x,m/s^2,FRD,Acelerómetro: fuerza específica (en reposo mide -g en z)
+acc_y,m/s^2,FRD,"Acelerómetro, eje y"
+acc_z,m/s^2,FRD,"Acelerómetro, eje z"
+mag_x,uT,FRD,Magnetómetro (última muestra disponible)
+mag_y,uT,FRD,"Magnetómetro, eje y"
+mag_z,uT,FRD,"Magnetómetro, eje z"
+mag_nuevo,0/1,-,1 si llegó una muestra nueva del magnetómetro desde la fila anterior
+baro_alt,m,-,"Altura del barómetro BMP180 (ruido, deriva, retardo de 30 ms)"
+baro_nuevo,0/1,-,1 si llegó una muestra nueva del barómetro desde la fila anterior
+viento_n,m/s,NED,"Velocidad del viento (medio + turbulencia + ráfaga), norte"
+viento_e,m/s,NED,"Velocidad del viento, este"
+viento_d,m/s,NED,"Velocidad del viento, abajo"
+masa,kg,-,Masa total en ese instante (cambia si hay carga)
+carga,kg,-,Masa de la carga útil enganchada (0 sin carga)
+en_suelo,0/1,-,1 si el dron está apoyado en el suelo
+tramo,-,-,Fase de la maniobra (ver metadatos)

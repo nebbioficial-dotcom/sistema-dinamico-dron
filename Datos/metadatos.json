@@ -1,0 +1,6691 @@
+{
+ "nombre": "Dataset de vuelo simulado del cuadricóptero PAE-X450",
+ "generador": "QuadSIM-PRIMBIO, módulo quadsim.dataset",
+ "semilla_global": 2026,
+ "tasa_hz": 100.0,
+ "marcos": {
+  "mundo": "NED (x norte, y este, z abajo)",
+  "cuerpo": "FRD (x adelante, y derecha, z abajo)",
+  "cuaternion": "q = (w, x, y, z), rota vectores del cuerpo al mundo",
+  "euler": "ZYX (rumbo, cabeceo, alabeo)"
+ },
+ "motores": {
+  "numeracion": "PX4 Quad X",
+  "1": "delantero derecho, gira en sentido antihorario visto desde arriba",
+  "2": "trasero izquierdo, antihorario",
+  "3": "delantero izquierdo, horario",
+  "4": "trasero derecho, horario",
+  "pwm": "pwm = 1000 + 1000 * acelerador, con acelerador en [0, 1]",
+  "posicion_m": {
+   "M1 FR": [
+    0.1591,
+    0.1591
+   ],
+   "M2 BL": [
+    -0.1591,
+    -0.1591
+   ],
+   "M3 FL": [
+    0.1591,
+    -0.1591
+   ],
+   "M4 BR": [
+    -0.1591,
+    0.1591
+   ]
+  }
+ },
+ "vehiculo": {
+  "key": "pae_x450",
+  "name": "PAE-X450 (F450 en X, 1.4 kg) - referencia RflySim/CopterSim",
+  "frame": "x",
+  "mass_kg": 1.4,
+  "arm_m": 0.225,
+  "J_kgm2": [
+   0.0241,
+   0.0239,
+   0.0386
+  ],
+  "Ct": 1.105e-05,
+  "Cm": 1.779e-07,
+  "Jm": 0.0001287,
+  "esc_Cr": 1148.0,
+  "esc_wb": -141.4,
+  "Tm_s": 0.02,
+  "omega_hover_rad_s": 557.3,
+  "omega_hover_rpm": 5322,
+  "omega_max_rad_s": 1006.6,
+  "hover_throttle": 0.609,
+  "thrust_to_weight": 3.26,
+  "max_torque_Nm": {
+   "roll": 3.5627,
+   "pitch": 3.5627,
+   "yaw": 0.3605
+  }
+ },
+ "fuente_parametros": "[CS19] CopterSim Init.m (Quan Quan, Xunhua Dai; Beihang Univ.), modelo por defecto 'Quadrotor X' de [QQ20]/[QQ17]: m=1.4 kg, R=0.225 m, J=diag(0.0241, 0.0239, 0.0386) kg m^2, C_R=1148 rad/s, w_b=-141.4 rad/s, T_m=0.02 s, J_m=1.287e-4 kg m^2, C_M=1.779e-7 N m/(rad/s)^2, C_T=1.105e-5 N/(rad/s)^2, zona muerta 0.05, C_d=0.055 N/(m/s)^2, C_Cm=(0.0035, 0.0039, 0.0034). Acelerador de hover declarado 0.609 (coincide con el calculado, 0.6087).",
+ "modelo": {
+  "dinamica": "Newton-Euler 6 GDL con cuaterniones, RK4 a 1 kHz",
+  "propulsor": "ESC + motor brushless de primer orden: Tm dw/dt = (Cr * acelerador + wb) - w; T = Ct w^2, Q = Cm w^2; zona muerta del ESC en acelerador < 0.05",
+  "aerodinamica": "arrastre cuadrático del fuselaje y amortiguamiento angular cuadrático",
+  "efecto_suelo": "Cheeseman-Bennett en el empuje (solo cerca del suelo)",
+  "control": "lazo de actitud y tasa a 500 Hz (PID en cascada sintonizado con SIMC), lazo externo a 100 Hz (PID en cascada o MPC lineal)",
+  "estimacion": "Mahony + filtro de Kalman de navegación (no se exporta: el dataset trae la verdad y los sensores)",
+  "excitacion": "APRBS independiente por motor sumada al acelerador del mezclador"
+ },
+ "tipos_de_vuelo": {
+  "estacionario": "Vuelo estacionario a altura y rumbo aleatorios, con excitación APRBS en los motores.",
+  "puntos_aleatorios": "Recorrido de mínimo snap por 8-12 puntos aleatorios dentro de una caja de 8 m × 8 m × 4 m.",
+  "figura_8": "Lemniscata de tamaño y periodo aleatorios (de lenta a agresiva).",
+  "helice": "Círculo o hélice ascendente/descendente de radio y periodo aleatorios.",
+  "escalones": "Escalones de posición (caja en XY y escalón de altura), respuesta de lazo cerrado sin prealimentación.",
+  "actitud_libre": "Modo actitud: consignas APRBS de roll y pitch (hasta ±25°), escalones de rumbo y de altura.",
+  "despegue_aterrizaje": "Despegue desde el suelo, vuelo con actitud excitada y aterrizaje; cubre acelerador bajo y efecto suelo."
+ },
+ "tramos": {
+  "despegue_aterrizaje": {
+   "0": "en tierra",
+   "1": "subida",
+   "2": "vuelo",
+   "3": "bajada",
+   "4": "en tierra tras aterrizar"
+  },
+  "escalones": "índice de la consigna vigente",
+  "puntos_aleatorios": "índice del segmento de la trayectoria",
+  "demas": "0"
+ },
+ "columnas": [
+  {
+   "nombre": "t",
+   "unidad": "s",
+   "marco": "-",
+   "descripcion": "Tiempo desde el inicio del vuelo"
+  },
+  {
+   "nombre": "pwm_1",
+   "unidad": "us",
+   "marco": "-",
+   "descripcion": "Ancho de pulso del motor 1 (1000 = apagado, 2000 = máximo), promedio del aplicado entre t y t + dt"
+  },
+  {
+   "nombre": "pwm_2",
+   "unidad": "us",
+   "marco": "-",
+   "descripcion": "Ancho de pulso del motor 2 (1000 = apagado, 2000 = máximo), promedio del aplicado entre t y t + dt"
+  },
+  {
+   "nombre": "pwm_3",
+   "unidad": "us",
+   "marco": "-",
+   "descripcion": "Ancho de pulso del motor 3 (1000 = apagado, 2000 = máximo), promedio del aplicado entre t y t + dt"
+  },
+  {
+   "nombre": "pwm_4",
+   "unidad": "us",
+   "marco": "-",
+   "descripcion": "Ancho de pulso del motor 4 (1000 = apagado, 2000 = máximo), promedio del aplicado entre t y t + dt"
+  },
+  {
+   "nombre": "rpm_1",
+   "unidad": "rpm",
+   "marco": "-",
+   "descripcion": "Velocidad real del rotor 1"
+  },
+  {
+   "nombre": "rpm_2",
+   "unidad": "rpm",
+   "marco": "-",
+   "descripcion": "Velocidad real del rotor 2"
+  },
+  {
+   "nombre": "rpm_3",
+   "unidad": "rpm",
+   "marco": "-",
+   "descripcion": "Velocidad real del rotor 3"
+  },
+  {
+   "nombre": "rpm_4",
+   "unidad": "rpm",
+   "marco": "-",
+   "descripcion": "Velocidad real del rotor 4"
+  },
+  {
+   "nombre": "pos_n",
+   "unidad": "m",
+   "marco": "NED",
+   "descripcion": "Posición real, norte"
+  },
+  {
+   "nombre": "pos_e",
+   "unidad": "m",
+   "marco": "NED",
+   "descripcion": "Posición real, este"
+  },
+  {
+   "nombre": "pos_d",
+   "unidad": "m",
+   "marco": "NED",
+   "descripcion": "Posición real, abajo (altura = -pos_d)"
+  },
+  {
+   "nombre": "vel_n",
+   "unidad": "m/s",
+   "marco": "NED",
+   "descripcion": "Velocidad real, norte"
+  },
+  {
+   "nombre": "vel_e",
+   "unidad": "m/s",
+   "marco": "NED",
+   "descripcion": "Velocidad real, este"
+  },
+  {
+   "nombre": "vel_d",
+   "unidad": "m/s",
+   "marco": "NED",
+   "descripcion": "Velocidad real, abajo"
+  },
+  {
+   "nombre": "vel_u",
+   "unidad": "m/s",
+   "marco": "FRD",
+   "descripcion": "Velocidad real en ejes cuerpo, adelante"
+  },
+  {
+   "nombre": "vel_v",
+   "unidad": "m/s",
+   "marco": "FRD",
+   "descripcion": "Velocidad real en ejes cuerpo, derecha"
+  },
+  {
+   "nombre": "vel_w",
+   "unidad": "m/s",
+   "marco": "FRD",
+   "descripcion": "Velocidad real en ejes cuerpo, abajo"
+  },
+  {
+   "nombre": "q_w",
+   "unidad": "-",
+   "marco": "NED->FRD",
+   "descripcion": "Cuaternión de actitud real (parte escalar)"
+  },
+  {
+   "nombre": "q_x",
+   "unidad": "-",
+   "marco": "NED->FRD",
+   "descripcion": "Cuaternión, componente x"
+  },
+  {
+   "nombre": "q_y",
+   "unidad": "-",
+   "marco": "NED->FRD",
+   "descripcion": "Cuaternión, componente y"
+  },
+  {
+   "nombre": "q_z",
+   "unidad": "-",
+   "marco": "NED->FRD",
+   "descripcion": "Cuaternión, componente z"
+  },
+  {
+   "nombre": "roll",
+   "unidad": "rad",
+   "marco": "-",
+   "descripcion": "Alabeo real (Euler ZYX)"
+  },
+  {
+   "nombre": "pitch",
+   "unidad": "rad",
+   "marco": "-",
+   "descripcion": "Cabeceo real"
+  },
+  {
+   "nombre": "yaw",
+   "unidad": "rad",
+   "marco": "-",
+   "descripcion": "Rumbo real, en (-pi, pi]"
+  },
+  {
+   "nombre": "p",
+   "unidad": "rad/s",
+   "marco": "FRD",
+   "descripcion": "Velocidad angular real, eje x"
+  },
+  {
+   "nombre": "q",
+   "unidad": "rad/s",
+   "marco": "FRD",
+   "descripcion": "Velocidad angular real, eje y"
+  },
+  {
+   "nombre": "r",
+   "unidad": "rad/s",
+   "marco": "FRD",
+   "descripcion": "Velocidad angular real, eje z"
+  },
+  {
+   "nombre": "acc_n",
+   "unidad": "m/s^2",
+   "marco": "NED",
+   "descripcion": "Aceleración lineal real instantánea, norte"
+  },
+  {
+   "nombre": "acc_e",
+   "unidad": "m/s^2",
+   "marco": "NED",
+   "descripcion": "Aceleración lineal real instantánea, este"
+  },
+  {
+   "nombre": "acc_d",
+   "unidad": "m/s^2",
+   "marco": "NED",
+   "descripcion": "Aceleración lineal real instantánea, abajo (incluye gravedad)"
+  },
+  {
+   "nombre": "dp",
+   "unidad": "rad/s^2",
+   "marco": "FRD",
+   "descripcion": "Aceleración angular real instantánea, eje x"
+  },
+  {
+   "nombre": "dq",
+   "unidad": "rad/s^2",
+   "marco": "FRD",
+   "descripcion": "Aceleración angular real instantánea, eje y"
+  },
+  {
+   "nombre": "dr",
+   "unidad": "rad/s^2",
+   "marco": "FRD",
+   "descripcion": "Aceleración angular real instantánea, eje z"
+  },
+  {
+   "nombre": "empuje",
+   "unidad": "N",
+   "marco": "FRD",
+   "descripcion": "Empuje total de los rotores (hacia -z del cuerpo)"
+  },
+  {
+   "nombre": "tau_x",
+   "unidad": "N m",
+   "marco": "FRD",
+   "descripcion": "Momento de los rotores, eje x"
+  },
+  {
+   "nombre": "tau_y",
+   "unidad": "N m",
+   "marco": "FRD",
+   "descripcion": "Momento de los rotores, eje y"
+  },
+  {
+   "nombre": "tau_z",
+   "unidad": "N m",
+   "marco": "FRD",
+   "descripcion": "Momento de los rotores, eje z"
+  },
+  {
+   "nombre": "gyro_x",
+   "unidad": "rad/s",
+   "marco": "FRD",
+   "descripcion": "Giroscopio (ruido, sesgo, vibración, retardo de 2 ms)"
+  },
+  {
+   "nombre": "gyro_y",
+   "unidad": "rad/s",
+   "marco": "FRD",
+   "descripcion": "Giroscopio, eje y"
+  },
+  {
+   "nombre": "gyro_z",
+   "unidad": "rad/s",
+   "marco": "FRD",
+   "descripcion": "Giroscopio, eje z"
+  },
+  {
+   "nombre": "acc_x",
+   "unidad": "m/s^2",
+   "marco": "FRD",
+   "descripcion": "Acelerómetro: fuerza específica (en reposo mide -g en z)"
+  },
+  {
+   "nombre": "acc_y",
+   "unidad": "m/s^2",
+   "marco": "FRD",
+   "descripcion": "Acelerómetro, eje y"
+  },
+  {
+   "nombre": "acc_z",
+   "unidad": "m/s^2",
+   "marco": "FRD",
+   "descripcion": "Acelerómetro, eje z"
+  },
+  {
+   "nombre": "mag_x",
+   "unidad": "uT",
+   "marco": "FRD",
+   "descripcion": "Magnetómetro (última muestra disponible)"
+  },
+  {
+   "nombre": "mag_y",
+   "unidad": "uT",
+   "marco": "FRD",
+   "descripcion": "Magnetómetro, eje y"
+  },
+  {
+   "nombre": "mag_z",
+   "unidad": "uT",
+   "marco": "FRD",
+   "descripcion": "Magnetómetro, eje z"
+  },
+  {
+   "nombre": "mag_nuevo",
+   "unidad": "0/1",
+   "marco": "-",
+   "descripcion": "1 si llegó una muestra nueva del magnetómetro desde la fila anterior"
+  },
+  {
+   "nombre": "baro_alt",
+   "unidad": "m",
+   "marco": "-",
+   "descripcion": "Altura del barómetro BMP180 (ruido, deriva, retardo de 30 ms)"
+  },
+  {
+   "nombre": "baro_nuevo",
+   "unidad": "0/1",
+   "marco": "-",
+   "descripcion": "1 si llegó una muestra nueva del barómetro desde la fila anterior"
+  },
+  {
+   "nombre": "viento_n",
+   "unidad": "m/s",
+   "marco": "NED",
+   "descripcion": "Velocidad del viento (medio + turbulencia + ráfaga), norte"
+  },
+  {
+   "nombre": "viento_e",
+   "unidad": "m/s",
+   "marco": "NED",
+   "descripcion": "Velocidad del viento, este"
+  },
+  {
+   "nombre": "viento_d",
+   "unidad": "m/s",
+   "marco": "NED",
+   "descripcion": "Velocidad del viento, abajo"
+  },
+  {
+   "nombre": "masa",
+   "unidad": "kg",
+   "marco": "-",
+   "descripcion": "Masa total en ese instante (cambia si hay carga)"
+  },
+  {
+   "nombre": "carga",
+   "unidad": "kg",
+   "marco": "-",
+   "descripcion": "Masa de la carga útil enganchada (0 sin carga)"
+  },
+  {
+   "nombre": "en_suelo",
+   "unidad": "0/1",
+   "marco": "-",
+   "descripcion": "1 si el dron está apoyado en el suelo"
+  },
+  {
+   "nombre": "tramo",
+   "unidad": "-",
+   "marco": "-",
+   "descripcion": "Fase de la maniobra (ver metadatos)"
+  }
+ ],
+ "vuelos": [
+  {
+   "id": 1,
+   "tipo": "estacionario",
+   "semilla": 255808013,
+   "controlador": "mpc",
+   "trayectoria": {
+    "tipo": "hover",
+    "parametros": {
+     "alt": 3.58,
+     "yaw": 0.9,
+     "duration": 60.0
+    }
+   },
+   "duracion_s": 60.0,
+   "excitacion": 0.054,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": {
+    "mean_speed": 2.6,
+    "mean_from_deg": 200.4,
+    "turbulence_sigma": 0.98
+   },
+   "carga": null,
+   "actitud": null,
+   "efecto_suelo": true,
+   "particion": "validacion",
+   "referencia": {
+    "alt_min_m": 3.58,
+    "acc_h_max": 0.0,
+    "acc_v_max": 0.0,
+    "vel_max": 0.0
+   },
+   "filas": 6000,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 8.5,
+   "archivo": "vuelos/vuelo_001_estacionario.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1433.1,
+     1750.8
+    ],
+    "inclinacion_max_deg": 6.6,
+    "velocidad_max_m_s": 0.18,
+    "p_q_r_max_rad_s": 0.95,
+    "altura_m": [
+     3.54,
+     3.6
+    ],
+    "viento_max_m_s": 4.75
+   }
+  },
+  {
+   "id": 2,
+   "tipo": "estacionario",
+   "semilla": 1649515104,
+   "controlador": "mpc",
+   "trayectoria": {
+    "tipo": "hover",
+    "parametros": {
+     "alt": 1.72,
+     "yaw": 90.4,
+     "duration": 60.0
+    }
+   },
+   "duracion_s": 60.0,
+   "excitacion": 0.075,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": {
+    "mean_speed": 3.36,
+    "mean_from_deg": 161.9,
+    "turbulence_sigma": 1.01
+   },
+   "carga": null,
+   "actitud": null,
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": {
+    "alt_min_m": 1.72,
+    "acc_h_max": 0.0,
+    "acc_v_max": 0.0,
+    "vel_max": 0.0
+   },
+   "filas": 6000,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 8.5,
+   "archivo": "vuelos/vuelo_002_estacionario.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1370.6,
+     1811.9
+    ],
+    "inclinacion_max_deg": 10.3,
+    "velocidad_max_m_s": 0.28,
+    "p_q_r_max_rad_s": 1.38,
+    "altura_m": [
+     1.66,
+     1.75
+    ],
+    "viento_max_m_s": 5.86
+   }
+  },
+  {
+   "id": 3,
+   "tipo": "estacionario",
+   "semilla": 451454017,
+   "controlador": "mpc",
+   "trayectoria": {
+    "tipo": "hover",
+    "parametros": {
+     "alt": 3.79,
+     "yaw": -89.5,
+     "duration": 60.0
+    }
+   },
+   "duracion_s": 60.0,
+   "excitacion": 0.082,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": null,
+   "actitud": null,
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": {
+    "alt_min_m": 3.79,
+    "acc_h_max": 0.0,
+    "acc_v_max": 0.0,
+    "vel_max": 0.0
+   },
+   "filas": 6000,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 8.0,
+   "archivo": "vuelos/vuelo_003_estacionario.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1376.5,
+     1826.3
+    ],
+    "inclinacion_max_deg": 8.1,
+    "velocidad_max_m_s": 0.26,
+    "p_q_r_max_rad_s": 1.44,
+    "altura_m": [
+     3.75,
+     3.85
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 4,
+   "tipo": "estacionario",
+   "semilla": 163895738,
+   "controlador": "mpc",
+   "trayectoria": {
+    "tipo": "hover",
+    "parametros": {
+     "alt": 1.86,
+     "yaw": -147.7,
+     "duration": 60.0
+    }
+   },
+   "duracion_s": 60.0,
+   "excitacion": 0.056,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": null,
+   "actitud": null,
+   "efecto_suelo": true,
+   "particion": "prueba",
+   "referencia": {
+    "alt_min_m": 1.86,
+    "acc_h_max": 0.0,
+    "acc_v_max": 0.0,
+    "vel_max": 0.0
+   },
+   "filas": 6000,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 7.8,
+   "archivo": "vuelos/vuelo_004_estacionario.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1434.6,
+     1771.3
+    ],
+    "inclinacion_max_deg": 5.1,
+    "velocidad_max_m_s": 0.17,
+    "p_q_r_max_rad_s": 1.13,
+    "altura_m": [
+     1.83,
+     1.89
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 5,
+   "tipo": "estacionario",
+   "semilla": 663569679,
+   "controlador": "pid",
+   "trayectoria": {
+    "tipo": "hover",
+    "parametros": {
+     "alt": 2.38,
+     "yaw": 125.2,
+     "duration": 60.0
+    }
+   },
+   "duracion_s": 60.0,
+   "excitacion": 0.054,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": null,
+   "actitud": null,
+   "efecto_suelo": true,
+   "particion": "validacion",
+   "referencia": {
+    "alt_min_m": 2.38,
+    "acc_h_max": 0.0,
+    "acc_v_max": 0.0,
+    "vel_max": 0.0
+   },
+   "filas": 6000,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 6.8,
+   "archivo": "vuelos/vuelo_005_estacionario.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1453.4,
+     1743.2
+    ],
+    "inclinacion_max_deg": 5.8,
+    "velocidad_max_m_s": 0.18,
+    "p_q_r_max_rad_s": 1.04,
+    "altura_m": [
+     2.34,
+     2.42
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 6,
+   "tipo": "estacionario",
+   "semilla": 1862352113,
+   "controlador": "pid",
+   "trayectoria": {
+    "tipo": "hover",
+    "parametros": {
+     "alt": 3.6,
+     "yaw": -26.8,
+     "duration": 60.0
+    }
+   },
+   "duracion_s": 60.0,
+   "excitacion": 0.085,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": null,
+   "actitud": null,
+   "efecto_suelo": true,
+   "particion": "prueba",
+   "referencia": {
+    "alt_min_m": 3.6,
+    "acc_h_max": 0.0,
+    "acc_v_max": 0.0,
+    "vel_max": 0.0
+   },
+   "filas": 6000,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 7.0,
+   "archivo": "vuelos/vuelo_006_estacionario.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1326.1,
+     1829.0
+    ],
+    "inclinacion_max_deg": 7.6,
+    "velocidad_max_m_s": 0.32,
+    "p_q_r_max_rad_s": 1.37,
+    "altura_m": [
+     3.53,
+     3.65
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 7,
+   "tipo": "estacionario",
+   "semilla": 1813502073,
+   "controlador": "mpc",
+   "trayectoria": {
+    "tipo": "hover",
+    "parametros": {
+     "alt": 2.54,
+     "yaw": 23.0,
+     "duration": 60.0
+    }
+   },
+   "duracion_s": 60.0,
+   "excitacion": 0.082,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": null,
+   "actitud": null,
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": {
+    "alt_min_m": 2.54,
+    "acc_h_max": 0.0,
+    "acc_v_max": 0.0,
+    "vel_max": 0.0
+   },
+   "filas": 6000,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 8.1,
+   "archivo": "vuelos/vuelo_007_estacionario.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1313.3,
+     1817.6
+    ],
+    "inclinacion_max_deg": 7.3,
+    "velocidad_max_m_s": 0.26,
+    "p_q_r_max_rad_s": 1.54,
+    "altura_m": [
+     2.51,
+     2.6
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 8,
+   "tipo": "estacionario",
+   "semilla": 1756925535,
+   "controlador": "pid",
+   "trayectoria": {
+    "tipo": "hover",
+    "parametros": {
+     "alt": 3.01,
+     "yaw": 166.6,
+     "duration": 60.0
+    }
+   },
+   "duracion_s": 60.0,
+   "excitacion": 0.079,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": {
+    "t": 23.0,
+    "mass_kg": 0.312,
+    "offset_m": [
+     -0.03,
+     0.016,
+     0.04
+    ],
+    "suelta_en": null
+   },
+   "actitud": null,
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": {
+    "alt_min_m": 3.01,
+    "acc_h_max": 0.0,
+    "acc_v_max": 0.0,
+    "vel_max": 0.0
+   },
+   "filas": 6000,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 7.0,
+   "archivo": "vuelos/vuelo_008_estacionario.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1419.5,
+     1864.3
+    ],
+    "inclinacion_max_deg": 8.4,
+    "velocidad_max_m_s": 0.34,
+    "p_q_r_max_rad_s": 1.25,
+    "altura_m": [
+     2.9,
+     3.06
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 9,
+   "tipo": "estacionario",
+   "semilla": 2060772656,
+   "controlador": "mpc",
+   "trayectoria": {
+    "tipo": "hover",
+    "parametros": {
+     "alt": 1.92,
+     "yaw": 21.5,
+     "duration": 60.0
+    }
+   },
+   "duracion_s": 60.0,
+   "excitacion": 0.082,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": null,
+   "actitud": null,
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": {
+    "alt_min_m": 1.92,
+    "acc_h_max": 0.0,
+    "acc_v_max": 0.0,
+    "vel_max": 0.0
+   },
+   "filas": 6000,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 7.8,
+   "archivo": "vuelos/vuelo_009_estacionario.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1342.8,
+     1809.7
+    ],
+    "inclinacion_max_deg": 7.5,
+    "velocidad_max_m_s": 0.21,
+    "p_q_r_max_rad_s": 1.58,
+    "altura_m": [
+     1.88,
+     1.96
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 10,
+   "tipo": "estacionario",
+   "semilla": 1899342118,
+   "controlador": "mpc",
+   "trayectoria": {
+    "tipo": "hover",
+    "parametros": {
+     "alt": 1.81,
+     "yaw": -24.1,
+     "duration": 60.0
+    }
+   },
+   "duracion_s": 60.0,
+   "excitacion": 0.051,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": null,
+   "actitud": null,
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": {
+    "alt_min_m": 1.81,
+    "acc_h_max": 0.0,
+    "acc_v_max": 0.0,
+    "vel_max": 0.0
+   },
+   "filas": 6000,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 7.8,
+   "archivo": "vuelos/vuelo_010_estacionario.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1433.8,
+     1752.7
+    ],
+    "inclinacion_max_deg": 5.0,
+    "velocidad_max_m_s": 0.17,
+    "p_q_r_max_rad_s": 1.11,
+    "altura_m": [
+     1.78,
+     1.84
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 11,
+   "tipo": "puntos_aleatorios",
+   "semilla": 1204443782,
+   "controlador": "pid",
+   "trayectoria": {
+    "tipo": "minimum_snap",
+    "parametros": {
+     "v_mean": 1.84,
+     "t_min": 1.2,
+     "yaw": 79.8,
+     "waypoints": [
+      [
+       0.0,
+       0.0,
+       -1.6840278146969112
+      ],
+      [
+       -3.7,
+       0.18,
+       -3.59
+      ],
+      [
+       3.79,
+       -1.58,
+       -2.99
+      ],
+      [
+       -2.99,
+       -0.68,
+       -2.82
+      ],
+      [
+       2.21,
+       1.3,
+       -4.21
+      ],
+      [
+       -2.53,
+       -3.77,
+       -4.01
+      ],
+      [
+       0.33,
+       0.44,
+       -4.61
+      ],
+      [
+       2.29,
+       -2.17,
+       -1.56
+      ],
+      [
+       0.33,
+       -0.66,
+       -4.85
+      ],
+      [
+       -2.89,
+       1.01,
+       -1.81
+      ],
+      [
+       -2.57,
+       -3.7,
+       -4.53
+      ],
+      [
+       2.59,
+       2.56,
+       -2.69
+      ],
+      [
+       0.0,
+       0.0,
+       -1.6840278146969112
+      ]
+     ]
+    }
+   },
+   "duracion_s": 38.62,
+   "excitacion": 0.035,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": {
+    "t": 22.3,
+    "mass_kg": 0.257,
+    "offset_m": [
+     -0.021,
+     -0.035,
+     0.013
+    ],
+    "suelta_en": null
+   },
+   "actitud": null,
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": {
+    "alt_min_m": 1.018,
+    "acc_h_max": 4.785,
+    "acc_v_max": 2.1,
+    "vel_max": 5.766
+   },
+   "filas": 3862,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 5.2,
+   "archivo": "vuelos/vuelo_011_puntos_aleatorios.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1458.3,
+     1769.8
+    ],
+    "inclinacion_max_deg": 29.1,
+    "velocidad_max_m_s": 5.79,
+    "p_q_r_max_rad_s": 0.85,
+    "altura_m": [
+     1.01,
+     6.61
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 12,
+   "tipo": "puntos_aleatorios",
+   "semilla": 1493790124,
+   "controlador": "mpc",
+   "trayectoria": {
+    "tipo": "minimum_snap",
+    "parametros": {
+     "v_mean": 1.09,
+     "t_min": 1.2,
+     "yaw": 26.1,
+     "waypoints": [
+      [
+       0.0,
+       0.0,
+       -2.308471440857015
+      ],
+      [
+       3.77,
+       2.5,
+       -3.82
+      ],
+      [
+       3.72,
+       -3.16,
+       -2.0
+      ],
+      [
+       -0.89,
+       0.38,
+       -2.59
+      ],
+      [
+       1.9,
+       1.3,
+       -2.16
+      ],
+      [
+       3.19,
+       -1.64,
+       -2.5
+      ],
+      [
+       -2.93,
+       -0.89,
+       -4.92
+      ],
+      [
+       1.04,
+       2.78,
+       -3.77
+      ],
+      [
+       3.51,
+       -1.15,
+       -4.2
+      ],
+      [
+       2.21,
+       3.02,
+       -3.38
+      ],
+      [
+       1.78,
+       -3.76,
+       -2.6
+      ],
+      [
+       0.0,
+       0.0,
+       -2.308471440857015
+      ]
+     ]
+    }
+   },
+   "duracion_s": 52.48,
+   "excitacion": 0.068,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": {
+    "mean_speed": 0.91,
+    "mean_from_deg": 240.4,
+    "turbulence_sigma": 0.9
+   },
+   "carga": null,
+   "actitud": null,
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": {
+    "alt_min_m": 1.667,
+    "acc_h_max": 1.615,
+    "acc_v_max": 0.467,
+    "vel_max": 2.636
+   },
+   "filas": 5248,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 9.1,
+   "archivo": "vuelos/vuelo_012_puntos_aleatorios.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1344.0,
+     1801.5
+    ],
+    "inclinacion_max_deg": 13.2,
+    "velocidad_max_m_s": 2.64,
+    "p_q_r_max_rad_s": 1.31,
+    "altura_m": [
+     1.66,
+     4.94
+    ],
+    "viento_max_m_s": 2.94
+   }
+  },
+  {
+   "id": 13,
+   "tipo": "puntos_aleatorios",
+   "semilla": 2026117481,
+   "controlador": "mpc",
+   "trayectoria": {
+    "tipo": "minimum_snap",
+    "parametros": {
+     "v_mean": 1.78,
+     "t_min": 1.2,
+     "yaw": 56.8,
+     "waypoints": [
+      [
+       0.0,
+       0.0,
+       -1.9767274440073181
+      ],
+      [
+       -0.16,
+       -0.09,
+       -2.64
+      ],
+      [
+       -2.0,
+       1.15,
+       -1.97
+      ],
+      [
+       -0.15,
+       -1.07,
+       -4.43
+      ],
+      [
+       -0.27,
+       -1.06,
+       -3.29
+      ],
+      [
+       1.86,
+       -1.57,
+       -3.54
+      ],
+      [
+       2.52,
+       2.9,
+       -4.04
+      ],
+      [
+       1.16,
+       0.07,
+       -3.36
+      ],
+      [
+       2.86,
+       3.85,
+       -3.66
+      ],
+      [
+       2.82,
+       3.8,
+       -3.59
+      ],
+      [
+       0.0,
+       0.0,
+       -1.9767274440073181
+      ]
+     ]
+    }
+   },
+   "duracion_s": 19.77,
+   "excitacion": 0.044,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": null,
+   "actitud": null,
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": {
+    "alt_min_m": 1.823,
+    "acc_h_max": 4.191,
+    "acc_v_max": 3.368,
+    "vel_max": 3.334
+   },
+   "filas": 1977,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 3.4,
+   "archivo": "vuelos/vuelo_013_puntos_aleatorios.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1378.7,
+     1774.7
+    ],
+    "inclinacion_max_deg": 28.0,
+    "velocidad_max_m_s": 3.36,
+    "p_q_r_max_rad_s": 1.51,
+    "altura_m": [
+     1.8,
+     4.69
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 14,
+   "tipo": "puntos_aleatorios",
+   "semilla": 167649656,
+   "controlador": "pid",
+   "trayectoria": {
+    "tipo": "minimum_snap",
+    "parametros": {
+     "v_mean": 1.34,
+     "t_min": 1.2,
+     "yaw": 93.4,
+     "waypoints": [
+      [
+       0.0,
+       0.0,
+       -2.2808133833293076
+      ],
+      [
+       -0.94,
+       -3.15,
+       -3.63
+      ],
+      [
+       -2.28,
+       -0.29,
+       -2.23
+      ],
+      [
+       0.06,
+       0.21,
+       -3.3
+      ],
+      [
+       2.33,
+       -1.83,
+       -4.56
+      ],
+      [
+       -0.09,
+       0.47,
+       -4.44
+      ],
+      [
+       -1.39,
+       3.98,
+       -2.87
+      ],
+      [
+       0.92,
+       0.31,
+       -2.03
+      ],
+      [
+       0.41,
+       3.84,
+       -4.05
+      ],
+      [
+       -2.95,
+       2.53,
+       -3.8
+      ],
+      [
+       -3.51,
+       1.33,
+       -1.62
+      ],
+      [
+       2.32,
+       3.53,
+       -2.13
+      ],
+      [
+       0.0,
+       0.0,
+       -2.2808133833293076
+      ]
+     ]
+    }
+   },
+   "duracion_s": 35.95,
+   "excitacion": 0.069,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": null,
+   "actitud": null,
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": {
+    "alt_min_m": 0.836,
+    "acc_h_max": 2.743,
+    "acc_v_max": 1.274,
+    "vel_max": 2.991
+   },
+   "filas": 3595,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 4.9,
+   "archivo": "vuelos/vuelo_014_puntos_aleatorios.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1433.8,
+     1793.2
+    ],
+    "inclinacion_max_deg": 19.7,
+    "velocidad_max_m_s": 2.99,
+    "p_q_r_max_rad_s": 1.07,
+    "altura_m": [
+     0.81,
+     4.58
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 15,
+   "tipo": "puntos_aleatorios",
+   "semilla": 1482740799,
+   "controlador": "pid",
+   "trayectoria": {
+    "tipo": "minimum_snap",
+    "parametros": {
+     "v_mean": 1.61,
+     "t_min": 1.2,
+     "yaw": -36.0,
+     "waypoints": [
+      [
+       0.0,
+       0.0,
+       -2.1283007455015666
+      ],
+      [
+       -0.09,
+       0.77,
+       -3.03
+      ],
+      [
+       2.15,
+       0.71,
+       -3.57
+      ],
+      [
+       -0.14,
+       -3.87,
+       -4.81
+      ],
+      [
+       -0.92,
+       -3.73,
+       -3.13
+      ],
+      [
+       -2.88,
+       -2.07,
+       -3.32
+      ],
+      [
+       -1.86,
+       -0.55,
+       -4.07
+      ],
+      [
+       -3.79,
+       0.82,
+       -3.32
+      ],
+      [
+       3.63,
+       -3.02,
+       -2.79
+      ],
+      [
+       -2.27,
+       -3.39,
+       -2.1
+      ],
+      [
+       0.0,
+       0.0,
+       -2.1283007455015666
+      ]
+     ]
+    }
+   },
+   "duracion_s": 24.91,
+   "excitacion": 0.051,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": {
+    "mean_speed": 0.87,
+    "mean_from_deg": 356.4,
+    "turbulence_sigma": 0.6,
+    "gust_amplitude": 1.59,
+    "gust_start": 11.6,
+    "gust_duration": 2.6,
+    "gust_from_deg": 188.9
+   },
+   "carga": null,
+   "actitud": null,
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": {
+    "alt_min_m": 2.093,
+    "acc_h_max": 3.594,
+    "acc_v_max": 2.548,
+    "vel_max": 4.573
+   },
+   "filas": 2491,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 3.4,
+   "archivo": "vuelos/vuelo_015_puntos_aleatorios.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1392.6,
+     1772.6
+    ],
+    "inclinacion_max_deg": 25.8,
+    "velocidad_max_m_s": 4.57,
+    "p_q_r_max_rad_s": 1.08,
+    "altura_m": [
+     2.08,
+     4.98
+    ],
+    "viento_max_m_s": 2.53
+   }
+  },
+  {
+   "id": 16,
+   "tipo": "puntos_aleatorios",
+   "semilla": 181574393,
+   "controlador": "mpc",
+   "trayectoria": {
+    "tipo": "minimum_snap",
+    "parametros": {
+     "v_mean": 1.32,
+     "t_min": 1.2,
+     "yaw": -119.7,
+     "waypoints": [
+      [
+       0.0,
+       0.0,
+       -2.559966856712361
+      ],
+      [
+       1.05,
+       1.7,
+       -1.9
+      ],
+      [
+       -0.42,
+       1.34,
+       -2.74
+      ],
+      [
+       3.06,
+       3.69,
+       -3.13
+      ],
+      [
+       3.59,
+       1.04,
+       -1.62
+      ],
+      [
+       3.45,
+       2.87,
+       -2.17
+      ],
+      [
+       1.21,
+       -0.15,
+       -2.52
+      ],
+      [
+       -2.65,
+       -3.48,
+       -2.22
+      ],
+      [
+       -1.7,
+       1.17,
+       -3.15
+      ],
+      [
+       0.0,
+       0.0,
+       -2.559966856712361
+      ]
+     ]
+    }
+   },
+   "duracion_s": 23.92,
+   "excitacion": 0.066,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": null,
+   "actitud": null,
+   "efecto_suelo": true,
+   "particion": "validacion",
+   "referencia": {
+    "alt_min_m": 1.225,
+    "acc_h_max": 4.879,
+    "acc_v_max": 2.092,
+    "vel_max": 4.98
+   },
+   "filas": 2392,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 4.0,
+   "archivo": "vuelos/vuelo_016_puntos_aleatorios.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1008.6,
+     1815.5
+    ],
+    "inclinacion_max_deg": 32.8,
+    "velocidad_max_m_s": 5.02,
+    "p_q_r_max_rad_s": 1.67,
+    "altura_m": [
+     1.2,
+     4.7
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 17,
+   "tipo": "puntos_aleatorios",
+   "semilla": 727159766,
+   "controlador": "mpc",
+   "trayectoria": {
+    "tipo": "minimum_snap",
+    "parametros": {
+     "v_mean": 1.05,
+     "t_min": 1.2,
+     "yaw": -150.0,
+     "waypoints": [
+      [
+       0.0,
+       0.0,
+       -2.475429064619797
+      ],
+      [
+       -2.1,
+       -0.98,
+       -2.36
+      ],
+      [
+       -1.57,
+       1.4,
+       -3.88
+      ],
+      [
+       0.53,
+       -1.54,
+       -3.36
+      ],
+      [
+       3.78,
+       -1.26,
+       -4.08
+      ],
+      [
+       1.72,
+       0.72,
+       -2.35
+      ],
+      [
+       -0.23,
+       3.53,
+       -3.63
+      ],
+      [
+       0.02,
+       1.3,
+       -1.9
+      ],
+      [
+       0.0,
+       0.0,
+       -2.475429064619797
+      ]
+     ]
+    }
+   },
+   "duracion_s": 24.32,
+   "excitacion": 0.057,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": null,
+   "actitud": null,
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": {
+    "alt_min_m": 1.251,
+    "acc_h_max": 3.071,
+    "acc_v_max": 2.026,
+    "vel_max": 2.981
+   },
+   "filas": 2432,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 4.0,
+   "archivo": "vuelos/vuelo_017_puntos_aleatorios.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1279.4,
+     1773.6
+    ],
+    "inclinacion_max_deg": 18.8,
+    "velocidad_max_m_s": 2.98,
+    "p_q_r_max_rad_s": 1.11,
+    "altura_m": [
+     1.23,
+     5.0
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 18,
+   "tipo": "puntos_aleatorios",
+   "semilla": 1249348884,
+   "controlador": "mpc",
+   "trayectoria": {
+    "tipo": "minimum_snap",
+    "parametros": {
+     "v_mean": 1.42,
+     "t_min": 1.2,
+     "yaw": -109.5,
+     "waypoints": [
+      [
+       0.0,
+       0.0,
+       -1.7072032086502413
+      ],
+      [
+       -3.05,
+       3.15,
+       -4.63
+      ],
+      [
+       3.92,
+       1.65,
+       -2.82
+      ],
+      [
+       -2.21,
+       3.89,
+       -4.99
+      ],
+      [
+       -0.84,
+       -2.79,
+       -4.34
+      ],
+      [
+       0.58,
+       3.95,
+       -4.51
+      ],
+      [
+       2.34,
+       -2.61,
+       -3.35
+      ],
+      [
+       3.15,
+       3.5,
+       -3.96
+      ],
+      [
+       0.0,
+       0.0,
+       -1.7072032086502413
+      ]
+     ]
+    }
+   },
+   "duracion_s": 38.3,
+   "excitacion": 0.052,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": {
+    "t": 13.0,
+    "mass_kg": 0.201,
+    "offset_m": [
+     0.002,
+     0.036,
+     0.042
+    ],
+    "suelta_en": 27.2
+   },
+   "actitud": null,
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": {
+    "alt_min_m": 1.707,
+    "acc_h_max": 2.086,
+    "acc_v_max": 1.061,
+    "vel_max": 3.27
+   },
+   "filas": 3830,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 6.8,
+   "archivo": "vuelos/vuelo_018_puntos_aleatorios.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1346.2,
+     1766.7
+    ],
+    "inclinacion_max_deg": 16.7,
+    "velocidad_max_m_s": 3.28,
+    "p_q_r_max_rad_s": 1.04,
+    "altura_m": [
+     1.69,
+     6.24
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 19,
+   "tipo": "puntos_aleatorios",
+   "semilla": 286763962,
+   "controlador": "pid",
+   "trayectoria": {
+    "tipo": "minimum_snap",
+    "parametros": {
+     "v_mean": 0.9,
+     "t_min": 1.2,
+     "yaw": 67.8,
+     "waypoints": [
+      [
+       0.0,
+       0.0,
+       -1.7622790160828763
+      ],
+      [
+       -2.48,
+       3.69,
+       -2.91
+      ],
+      [
+       -0.35,
+       -3.84,
+       -1.95
+      ],
+      [
+       0.35,
+       3.97,
+       -3.91
+      ],
+      [
+       -0.86,
+       3.21,
+       -2.22
+      ],
+      [
+       -2.23,
+       -0.07,
+       -4.22
+      ],
+      [
+       2.97,
+       2.88,
+       -1.62
+      ],
+      [
+       -2.39,
+       3.55,
+       -2.77
+      ],
+      [
+       0.0,
+       0.0,
+       -1.7622790160828763
+      ]
+     ]
+    }
+   },
+   "duracion_s": 50.1,
+   "excitacion": 0.054,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": null,
+   "actitud": null,
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": {
+    "alt_min_m": 1.615,
+    "acc_h_max": 0.994,
+    "acc_v_max": 0.469,
+    "vel_max": 2.41
+   },
+   "filas": 5010,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 7.2,
+   "archivo": "vuelos/vuelo_019_puntos_aleatorios.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1474.6,
+     1757.5
+    ],
+    "inclinacion_max_deg": 8.7,
+    "velocidad_max_m_s": 2.47,
+    "p_q_r_max_rad_s": 0.88,
+    "altura_m": [
+     1.61,
+     5.65
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 20,
+   "tipo": "puntos_aleatorios",
+   "semilla": 266187880,
+   "controlador": "mpc",
+   "trayectoria": {
+    "tipo": "minimum_snap",
+    "parametros": {
+     "v_mean": 1.15,
+     "t_min": 1.2,
+     "yaw": -103.8,
+     "waypoints": [
+      [
+       0.0,
+       0.0,
+       -1.9864793186082017
+      ],
+      [
+       -2.33,
+       1.08,
+       -3.09
+      ],
+      [
+       -0.77,
+       -0.16,
+       -4.31
+      ],
+      [
+       1.57,
+       -1.55,
+       -1.76
+      ],
+      [
+       3.78,
+       -2.44,
+       -2.28
+      ],
+      [
+       -2.68,
+       2.05,
+       -2.8
+      ],
+      [
+       3.89,
+       3.53,
+       -4.64
+      ],
+      [
+       3.12,
+       -0.1,
+       -1.9
+      ],
+      [
+       0.0,
+       0.0,
+       -1.9864793186082017
+      ]
+     ]
+    }
+   },
+   "duracion_s": 31.48,
+   "excitacion": 0.064,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": null,
+   "actitud": null,
+   "efecto_suelo": true,
+   "particion": "prueba",
+   "referencia": {
+    "alt_min_m": 1.63,
+    "acc_h_max": 2.774,
+    "acc_v_max": 0.9,
+    "vel_max": 4.4
+   },
+   "filas": 3148,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 5.6,
+   "archivo": "vuelos/vuelo_020_puntos_aleatorios.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1422.8,
+     1782.6
+    ],
+    "inclinacion_max_deg": 19.0,
+    "velocidad_max_m_s": 4.44,
+    "p_q_r_max_rad_s": 1.26,
+    "altura_m": [
+     1.62,
+     5.29
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 21,
+   "tipo": "puntos_aleatorios",
+   "semilla": 574457401,
+   "controlador": "pid",
+   "trayectoria": {
+    "tipo": "minimum_snap",
+    "parametros": {
+     "v_mean": 0.82,
+     "t_min": 1.2,
+     "yaw": -179.8,
+     "waypoints": [
+      [
+       0.0,
+       0.0,
+       -2.576736261505212
+      ],
+      [
+       -3.98,
+       -0.6,
+       -4.68
+      ],
+      [
+       -2.98,
+       2.48,
+       -2.79
+      ],
+      [
+       -2.13,
+       -1.36,
+       -3.46
+      ],
+      [
+       -2.09,
+       -1.89,
+       -3.24
+      ],
+      [
+       -1.54,
+       -1.2,
+       -3.6
+      ],
+      [
+       3.21,
+       -1.44,
+       -4.78
+      ],
+      [
+       1.84,
+       -1.12,
+       -3.72
+      ],
+      [
+       1.89,
+       2.83,
+       -3.59
+      ],
+      [
+       3.57,
+       0.32,
+       -3.12
+      ],
+      [
+       2.07,
+       -2.45,
+       -2.92
+      ],
+      [
+       1.06,
+       1.52,
+       -3.05
+      ],
+      [
+       0.0,
+       0.0,
+       -2.576736261505212
+      ]
+     ]
+    }
+   },
+   "duracion_s": 47.23,
+   "excitacion": 0.07,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": {
+    "mean_speed": 1.78,
+    "mean_from_deg": 309.9,
+    "turbulence_sigma": 0.61,
+    "gust_amplitude": 2.48,
+    "gust_start": 24.0,
+    "gust_duration": 1.1,
+    "gust_from_deg": 264.3
+   },
+   "carga": {
+    "t": 19.6,
+    "mass_kg": 0.261,
+    "offset_m": [
+     -0.023,
+     0.02,
+     0.04
+    ],
+    "suelta_en": 28.6
+   },
+   "actitud": null,
+   "efecto_suelo": true,
+   "particion": "validacion",
+   "referencia": {
+    "alt_min_m": 2.571,
+    "acc_h_max": 1.809,
+    "acc_v_max": 0.524,
+    "vel_max": 2.506
+   },
+   "filas": 4723,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 6.7,
+   "archivo": "vuelos/vuelo_021_puntos_aleatorios.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1441.9,
+     1797.2
+    ],
+    "inclinacion_max_deg": 14.8,
+    "velocidad_max_m_s": 2.62,
+    "p_q_r_max_rad_s": 1.14,
+    "altura_m": [
+     2.57,
+     5.55
+    ],
+    "viento_max_m_s": 3.74
+   }
+  },
+  {
+   "id": 22,
+   "tipo": "puntos_aleatorios",
+   "semilla": 798699271,
+   "controlador": "mpc",
+   "trayectoria": {
+    "tipo": "minimum_snap",
+    "parametros": {
+     "v_mean": 1.2,
+     "t_min": 1.2,
+     "yaw": -69.4,
+     "waypoints": [
+      [
+       0.0,
+       0.0,
+       -1.6237061065009204
+      ],
+      [
+       1.54,
+       -3.9,
+       -1.85
+      ],
+      [
+       -2.92,
+       -2.4,
+       -1.61
+      ],
+      [
+       3.53,
+       -2.36,
+       -3.01
+      ],
+      [
+       2.34,
+       3.87,
+       -3.25
+      ],
+      [
+       3.28,
+       -3.35,
+       -4.62
+      ],
+      [
+       -0.03,
+       -0.57,
+       -4.58
+      ],
+      [
+       3.57,
+       1.68,
+       -4.42
+      ],
+      [
+       3.41,
+       -2.62,
+       -3.91
+      ],
+      [
+       -1.19,
+       2.62,
+       -2.21
+      ],
+      [
+       3.42,
+       -0.79,
+       -3.35
+      ],
+      [
+       -3.24,
+       2.23,
+       -2.59
+      ],
+      [
+       0.0,
+       0.0,
+       -1.6237061065009204
+      ]
+     ]
+    }
+   },
+   "duracion_s": 57.5,
+   "excitacion": 0.051,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": null,
+   "actitud": null,
+   "efecto_suelo": true,
+   "particion": "validacion",
+   "referencia": {
+    "alt_min_m": 1.591,
+    "acc_h_max": 1.962,
+    "acc_v_max": 0.359,
+    "vel_max": 3.378
+   },
+   "filas": 5750,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 9.7,
+   "archivo": "vuelos/vuelo_022_puntos_aleatorios.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1417.7,
+     1760.3
+    ],
+    "inclinacion_max_deg": 13.6,
+    "velocidad_max_m_s": 3.36,
+    "p_q_r_max_rad_s": 1.06,
+    "altura_m": [
+     1.58,
+     4.7
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 23,
+   "tipo": "puntos_aleatorios",
+   "semilla": 537587671,
+   "controlador": "pid",
+   "trayectoria": {
+    "tipo": "minimum_snap",
+    "parametros": {
+     "v_mean": 1.14,
+     "t_min": 1.2,
+     "yaw": -107.1,
+     "waypoints": [
+      [
+       0.0,
+       0.0,
+       -1.6830277547734107
+      ],
+      [
+       1.75,
+       1.63,
+       -3.81
+      ],
+      [
+       2.8,
+       -2.62,
+       -2.22
+      ],
+      [
+       2.32,
+       -1.3,
+       -3.75
+      ],
+      [
+       0.05,
+       0.32,
+       -3.76
+      ],
+      [
+       -0.2,
+       -1.0,
+       -4.27
+      ],
+      [
+       2.6,
+       -2.37,
+       -3.53
+      ],
+      [
+       0.3,
+       -3.13,
+       -4.88
+      ],
+      [
+       0.0,
+       0.0,
+       -1.6830277547734107
+      ]
+     ]
+    }
+   },
+   "duracion_s": 23.6,
+   "excitacion": 0.056,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": {
+    "mean_speed": 2.63,
+    "mean_from_deg": 359.3,
+    "turbulence_sigma": 0.5
+   },
+   "carga": null,
+   "actitud": null,
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": {
+    "alt_min_m": 1.683,
+    "acc_h_max": 1.702,
+    "acc_v_max": 1.492,
+    "vel_max": 2.336
+   },
+   "filas": 2360,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 3.1,
+   "archivo": "vuelos/vuelo_023_puntos_aleatorios.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1441.9,
+     1757.8
+    ],
+    "inclinacion_max_deg": 13.2,
+    "velocidad_max_m_s": 2.37,
+    "p_q_r_max_rad_s": 0.83,
+    "altura_m": [
+     1.65,
+     4.91
+    ],
+    "viento_max_m_s": 3.85
+   }
+  },
+  {
+   "id": 24,
+   "tipo": "puntos_aleatorios",
+   "semilla": 530236180,
+   "controlador": "pid",
+   "trayectoria": {
+    "tipo": "minimum_snap",
+    "parametros": {
+     "v_mean": 1.72,
+     "t_min": 1.2,
+     "yaw": 104.9,
+     "waypoints": [
+      [
+       0.0,
+       0.0,
+       -2.5947060190741023
+      ],
+      [
+       -2.78,
+       -3.89,
+       -4.26
+      ],
+      [
+       3.61,
+       -2.05,
+       -4.0
+      ],
+      [
+       -1.34,
+       1.93,
+       -3.47
+      ],
+      [
+       0.6,
+       3.31,
+       -2.89
+      ],
+      [
+       3.77,
+       2.78,
+       -2.63
+      ],
+      [
+       -3.58,
+       2.87,
+       -2.76
+      ],
+      [
+       3.9,
+       3.01,
+       -1.86
+      ],
+      [
+       -3.34,
+       -3.1,
+       -3.28
+      ],
+      [
+       1.54,
+       0.41,
+       -2.64
+      ],
+      [
+       -3.72,
+       1.65,
+       -4.63
+      ],
+      [
+       0.0,
+       0.0,
+       -2.5947060190741023
+      ]
+     ]
+    }
+   },
+   "duracion_s": 39.55,
+   "excitacion": 0.043,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": {
+    "mean_speed": 1.98,
+    "mean_from_deg": 353.6,
+    "turbulence_sigma": 0.27,
+    "gust_amplitude": 1.3,
+    "gust_start": 24.5,
+    "gust_duration": 1.23,
+    "gust_from_deg": 331.5
+   },
+   "carga": null,
+   "actitud": null,
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": {
+    "alt_min_m": 1.16,
+    "acc_h_max": 3.51,
+    "acc_v_max": 1.644,
+    "vel_max": 4.411
+   },
+   "filas": 3955,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 5.2,
+   "archivo": "vuelos/vuelo_024_puntos_aleatorios.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1418.5,
+     1736.6
+    ],
+    "inclinacion_max_deg": 25.4,
+    "velocidad_max_m_s": 4.47,
+    "p_q_r_max_rad_s": 0.81,
+    "altura_m": [
+     1.15,
+     5.53
+    ],
+    "viento_max_m_s": 3.44
+   }
+  },
+  {
+   "id": 25,
+   "tipo": "puntos_aleatorios",
+   "semilla": 2002433689,
+   "controlador": "pid",
+   "trayectoria": {
+    "tipo": "minimum_snap",
+    "parametros": {
+     "v_mean": 0.85,
+     "t_min": 1.2,
+     "yaw": -75.7,
+     "waypoints": [
+      [
+       0.0,
+       0.0,
+       -1.9946728142078411
+      ],
+      [
+       0.94,
+       3.73,
+       -4.98
+      ],
+      [
+       -3.66,
+       -0.25,
+       -2.19
+      ],
+      [
+       0.74,
+       -1.8,
+       -1.56
+      ],
+      [
+       -3.02,
+       1.89,
+       -3.29
+      ],
+      [
+       -1.28,
+       -0.77,
+       -4.82
+      ],
+      [
+       1.91,
+       -3.72,
+       -4.05
+      ],
+      [
+       3.82,
+       -3.72,
+       -2.67
+      ],
+      [
+       -2.67,
+       3.04,
+       -3.44
+      ],
+      [
+       0.0,
+       0.0,
+       -1.9946728142078411
+      ]
+     ]
+    }
+   },
+   "duracion_s": 55.89,
+   "excitacion": 0.041,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": null,
+   "actitud": null,
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": {
+    "alt_min_m": 0.97,
+    "acc_h_max": 0.905,
+    "acc_v_max": 0.483,
+    "vel_max": 2.405
+   },
+   "filas": 5589,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 7.4,
+   "archivo": "vuelos/vuelo_025_puntos_aleatorios.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1496.1,
+     1705.1
+    ],
+    "inclinacion_max_deg": 8.1,
+    "velocidad_max_m_s": 2.43,
+    "p_q_r_max_rad_s": 0.72,
+    "altura_m": [
+     0.99,
+     6.4
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 26,
+   "tipo": "puntos_aleatorios",
+   "semilla": 766179571,
+   "controlador": "pid",
+   "trayectoria": {
+    "tipo": "minimum_snap",
+    "parametros": {
+     "v_mean": 1.01,
+     "t_min": 1.2,
+     "yaw": 6.7,
+     "waypoints": [
+      [
+       0.0,
+       0.0,
+       -1.7867919185162637
+      ],
+      [
+       3.58,
+       0.16,
+       -4.36
+      ],
+      [
+       1.92,
+       -2.28,
+       -4.47
+      ],
+      [
+       2.55,
+       -1.31,
+       -4.43
+      ],
+      [
+       -0.87,
+       2.16,
+       -2.23
+      ],
+      [
+       2.85,
+       0.7,
+       -4.53
+      ],
+      [
+       1.62,
+       3.4,
+       -2.06
+      ],
+      [
+       -0.07,
+       -2.79,
+       -4.86
+      ],
+      [
+       0.86,
+       2.86,
+       -1.76
+      ],
+      [
+       0.0,
+       0.0,
+       -1.7867919185162637
+      ]
+     ]
+    }
+   },
+   "duracion_s": 40.51,
+   "excitacion": 0.042,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": null,
+   "actitud": null,
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": {
+    "alt_min_m": 1.482,
+    "acc_h_max": 1.892,
+    "acc_v_max": 0.594,
+    "vel_max": 3.55
+   },
+   "filas": 4051,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 5.4,
+   "archivo": "vuelos/vuelo_026_puntos_aleatorios.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1468.6,
+     1724.7
+    ],
+    "inclinacion_max_deg": 13.0,
+    "velocidad_max_m_s": 3.57,
+    "p_q_r_max_rad_s": 0.65,
+    "altura_m": [
+     1.48,
+     4.88
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 27,
+   "tipo": "puntos_aleatorios",
+   "semilla": 1449327542,
+   "controlador": "pid",
+   "trayectoria": {
+    "tipo": "minimum_snap",
+    "parametros": {
+     "v_mean": 0.84,
+     "t_min": 1.2,
+     "yaw": -103.5,
+     "waypoints": [
+      [
+       0.0,
+       0.0,
+       -1.5824117035765974
+      ],
+      [
+       0.95,
+       -2.18,
+       -4.31
+      ],
+      [
+       0.93,
+       -2.11,
+       -4.58
+      ],
+      [
+       -2.61,
+       3.29,
+       -3.55
+      ],
+      [
+       -0.2,
+       3.33,
+       -2.41
+      ],
+      [
+       -2.13,
+       1.28,
+       -4.76
+      ],
+      [
+       3.9,
+       2.62,
+       -3.91
+      ],
+      [
+       -0.86,
+       3.81,
+       -3.7
+      ],
+      [
+       -0.65,
+       -3.72,
+       -3.79
+      ],
+      [
+       -0.9,
+       -2.96,
+       -3.18
+      ],
+      [
+       -1.07,
+       2.85,
+       -2.64
+      ],
+      [
+       0.0,
+       0.0,
+       -1.5824117035765974
+      ]
+     ]
+    }
+   },
+   "duracion_s": 57.06,
+   "excitacion": 0.063,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": {
+    "mean_speed": 3.71,
+    "mean_from_deg": 249.1,
+    "turbulence_sigma": 0.54,
+    "gust_amplitude": 1.69,
+    "gust_start": 24.1,
+    "gust_duration": 2.14,
+    "gust_from_deg": 340.1
+   },
+   "carga": null,
+   "actitud": null,
+   "efecto_suelo": true,
+   "particion": "prueba",
+   "referencia": {
+    "alt_min_m": 1.582,
+    "acc_h_max": 1.155,
+    "acc_v_max": 0.74,
+    "vel_max": 2.181
+   },
+   "filas": 5706,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 7.4,
+   "archivo": "vuelos/vuelo_027_puntos_aleatorios.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1424.4,
+     1773.6
+    ],
+    "inclinacion_max_deg": 13.4,
+    "velocidad_max_m_s": 2.21,
+    "p_q_r_max_rad_s": 1.16,
+    "altura_m": [
+     1.56,
+     6.52
+    ],
+    "viento_max_m_s": 4.84
+   }
+  },
+  {
+   "id": 28,
+   "tipo": "puntos_aleatorios",
+   "semilla": 265458649,
+   "controlador": "pid",
+   "trayectoria": {
+    "tipo": "minimum_snap",
+    "parametros": {
+     "v_mean": 1.41,
+     "t_min": 1.2,
+     "yaw": -106.8,
+     "waypoints": [
+      [
+       0.0,
+       0.0,
+       -2.637924804382357
+      ],
+      [
+       0.84,
+       2.8,
+       -2.75
+      ],
+      [
+       2.79,
+       -1.89,
+       -3.75
+      ],
+      [
+       2.89,
+       0.6,
+       -3.82
+      ],
+      [
+       0.4,
+       -3.05,
+       -3.57
+      ],
+      [
+       1.62,
+       -1.24,
+       -3.64
+      ],
+      [
+       2.74,
+       -1.96,
+       -2.11
+      ],
+      [
+       -2.27,
+       -1.72,
+       -4.57
+      ],
+      [
+       0.0,
+       0.0,
+       -2.637924804382357
+      ]
+     ]
+    }
+   },
+   "duracion_s": 22.04,
+   "excitacion": 0.033,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": null,
+   "actitud": null,
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": {
+    "alt_min_m": 1.982,
+    "acc_h_max": 3.811,
+    "acc_v_max": 1.955,
+    "vel_max": 3.407
+   },
+   "filas": 2204,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 2.8,
+   "archivo": "vuelos/vuelo_028_puntos_aleatorios.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1482.4,
+     1718.9
+    ],
+    "inclinacion_max_deg": 23.4,
+    "velocidad_max_m_s": 3.39,
+    "p_q_r_max_rad_s": 0.82,
+    "altura_m": [
+     1.98,
+     5.1
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 29,
+   "tipo": "puntos_aleatorios",
+   "semilla": 234214712,
+   "controlador": "pid",
+   "trayectoria": {
+    "tipo": "minimum_snap",
+    "parametros": {
+     "v_mean": 1.37,
+     "t_min": 1.2,
+     "yaw": 30.8,
+     "waypoints": [
+      [
+       0.0,
+       0.0,
+       -2.6520585748946575
+      ],
+      [
+       -1.77,
+       2.27,
+       -2.69
+      ],
+      [
+       2.64,
+       -2.5,
+       -3.97
+      ],
+      [
+       3.43,
+       -2.35,
+       -4.09
+      ],
+      [
+       -2.71,
+       3.55,
+       -4.75
+      ],
+      [
+       -0.09,
+       -1.6,
+       -4.88
+      ],
+      [
+       -1.0,
+       2.68,
+       -2.11
+      ],
+      [
+       0.02,
+       -2.88,
+       -4.52
+      ],
+      [
+       0.0,
+       0.0,
+       -2.6520585748946575
+      ]
+     ]
+    }
+   },
+   "duracion_s": 31.36,
+   "excitacion": 0.039,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": null,
+   "actitud": null,
+   "efecto_suelo": true,
+   "particion": "prueba",
+   "referencia": {
+    "alt_min_m": 1.329,
+    "acc_h_max": 3.586,
+    "acc_v_max": 1.585,
+    "vel_max": 4.433
+   },
+   "filas": 3136,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 4.0,
+   "archivo": "vuelos/vuelo_029_puntos_aleatorios.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1485.4,
+     1714.0
+    ],
+    "inclinacion_max_deg": 23.1,
+    "velocidad_max_m_s": 4.4,
+    "p_q_r_max_rad_s": 0.84,
+    "altura_m": [
+     1.34,
+     6.56
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 30,
+   "tipo": "puntos_aleatorios",
+   "semilla": 1187563793,
+   "controlador": "mpc",
+   "trayectoria": {
+    "tipo": "minimum_snap",
+    "parametros": {
+     "v_mean": 1.0,
+     "t_min": 1.2,
+     "yaw": -166.3,
+     "waypoints": [
+      [
+       0.0,
+       0.0,
+       -2.4252618401266304
+      ],
+      [
+       -1.73,
+       -3.58,
+       -2.95
+      ],
+      [
+       -1.78,
+       -0.66,
+       -1.8
+      ],
+      [
+       -0.03,
+       -1.22,
+       -1.87
+      ],
+      [
+       -0.93,
+       -3.24,
+       -3.04
+      ],
+      [
+       -1.41,
+       -3.04,
+       -4.77
+      ],
+      [
+       2.39,
+       -3.58,
+       -4.17
+      ],
+      [
+       -3.76,
+       -3.31,
+       -2.27
+      ],
+      [
+       0.0,
+       0.0,
+       -2.4252618401266304
+      ]
+     ]
+    }
+   },
+   "duracion_s": 30.64,
+   "excitacion": 0.07,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": {
+    "mean_speed": 1.42,
+    "mean_from_deg": 93.0,
+    "turbulence_sigma": 1.03
+   },
+   "carga": null,
+   "actitud": null,
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": {
+    "alt_min_m": 1.729,
+    "acc_h_max": 1.592,
+    "acc_v_max": 0.656,
+    "vel_max": 1.994
+   },
+   "filas": 3064,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 5.4,
+   "archivo": "vuelos/vuelo_030_puntos_aleatorios.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1396.9,
+     1778.5
+    ],
+    "inclinacion_max_deg": 12.4,
+    "velocidad_max_m_s": 1.99,
+    "p_q_r_max_rad_s": 1.35,
+    "altura_m": [
+     1.72,
+     5.53
+    ],
+    "viento_max_m_s": 3.36
+   }
+  },
+  {
+   "id": 31,
+   "tipo": "figura_8",
+   "semilla": 1818125251,
+   "controlador": "pid",
+   "trayectoria": {
+    "tipo": "lemniscate",
+    "parametros": {
+     "A": 2.96,
+     "B": 0.89,
+     "period": 11.81,
+     "laps": 4,
+     "alt": 1.55,
+     "yaw": -154.5
+    }
+   },
+   "duracion_s": 52.24,
+   "excitacion": 0.067,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": null,
+   "actitud": null,
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": {
+    "alt_min_m": 1.55,
+    "acc_h_max": 0.992,
+    "acc_v_max": 0.0,
+    "vel_max": 1.644
+   },
+   "filas": 5224,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 5.8,
+   "archivo": "vuelos/vuelo_031_figura_8.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1385.3,
+     1788.3
+    ],
+    "inclinacion_max_deg": 9.9,
+    "velocidad_max_m_s": 1.71,
+    "p_q_r_max_rad_s": 1.03,
+    "altura_m": [
+     1.51,
+     1.6
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 32,
+   "tipo": "figura_8",
+   "semilla": 536418189,
+   "controlador": "pid",
+   "trayectoria": {
+    "tipo": "lemniscate",
+    "parametros": {
+     "A": 2.11,
+     "B": 1.14,
+     "period": 9.92,
+     "laps": 4,
+     "alt": 2.66,
+     "yaw": 179.6
+    }
+   },
+   "duracion_s": 44.68,
+   "excitacion": 0.068,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": null,
+   "actitud": null,
+   "efecto_suelo": true,
+   "particion": "validacion",
+   "referencia": {
+    "alt_min_m": 2.66,
+    "acc_h_max": 1.111,
+    "acc_v_max": 0.0,
+    "vel_max": 1.519
+   },
+   "filas": 4468,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 5.1,
+   "archivo": "vuelos/vuelo_032_figura_8.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1430.6,
+     1816.0
+    ],
+    "inclinacion_max_deg": 10.9,
+    "velocidad_max_m_s": 1.59,
+    "p_q_r_max_rad_s": 1.14,
+    "altura_m": [
+     2.61,
+     2.71
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 33,
+   "tipo": "figura_8",
+   "semilla": 1673886374,
+   "controlador": "pid",
+   "trayectoria": {
+    "tipo": "lemniscate",
+    "parametros": {
+     "A": 1.15,
+     "B": 1.65,
+     "period": 11.25,
+     "laps": 4,
+     "alt": 1.57,
+     "yaw": -10.5
+    }
+   },
+   "duracion_s": 50.0,
+   "excitacion": 0.046,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": null,
+   "actitud": null,
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": {
+    "alt_min_m": 1.57,
+    "acc_h_max": 1.061,
+    "acc_v_max": 0.0,
+    "vel_max": 1.123
+   },
+   "filas": 5000,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 5.6,
+   "archivo": "vuelos/vuelo_033_figura_8.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1494.5,
+     1729.5
+    ],
+    "inclinacion_max_deg": 10.1,
+    "velocidad_max_m_s": 1.17,
+    "p_q_r_max_rad_s": 0.83,
+    "altura_m": [
+     1.55,
+     1.6
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 34,
+   "tipo": "figura_8",
+   "semilla": 1409948430,
+   "controlador": "mpc",
+   "trayectoria": {
+    "tipo": "lemniscate",
+    "parametros": {
+     "A": 1.26,
+     "B": 1.02,
+     "period": 6.9,
+     "laps": 6,
+     "alt": 1.84,
+     "yaw": -135.5
+    }
+   },
+   "duracion_s": 46.4,
+   "excitacion": 0.045,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": null,
+   "actitud": null,
+   "efecto_suelo": true,
+   "particion": "prueba",
+   "referencia": {
+    "alt_min_m": 1.84,
+    "acc_h_max": 1.853,
+    "acc_v_max": 0.0,
+    "vel_max": 1.476
+   },
+   "filas": 4640,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 7.3,
+   "archivo": "vuelos/vuelo_034_figura_8.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1390.5,
+     1736.8
+    ],
+    "inclinacion_max_deg": 13.7,
+    "velocidad_max_m_s": 1.51,
+    "p_q_r_max_rad_s": 1.04,
+    "altura_m": [
+     1.81,
+     1.86
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 35,
+   "tipo": "figura_8",
+   "semilla": 1387589598,
+   "controlador": "mpc",
+   "trayectoria": {
+    "tipo": "lemniscate",
+    "parametros": {
+     "A": 2.83,
+     "B": 1.21,
+     "period": 6.59,
+     "laps": 7,
+     "alt": 1.48,
+     "yaw": -22.1
+    }
+   },
+   "duracion_s": 51.13,
+   "excitacion": 0.061,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": {
+    "mean_speed": 1.21,
+    "mean_from_deg": 283.7,
+    "turbulence_sigma": 0.55
+   },
+   "carga": {
+    "t": 17.2,
+    "mass_kg": 0.333,
+    "offset_m": [
+     -0.021,
+     -0.01,
+     0.018
+    ],
+    "suelta_en": 27.2
+   },
+   "actitud": null,
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": {
+    "alt_min_m": 1.48,
+    "acc_h_max": 2.952,
+    "acc_v_max": 0.0,
+    "vel_max": 2.935
+   },
+   "filas": 5113,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 8.4,
+   "archivo": "vuelos/vuelo_035_figura_8.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1334.3,
+     1847.3
+    ],
+    "inclinacion_max_deg": 20.4,
+    "velocidad_max_m_s": 3.02,
+    "p_q_r_max_rad_s": 1.48,
+    "altura_m": [
+     1.43,
+     1.52
+    ],
+    "viento_max_m_s": 3.0
+   }
+  },
+  {
+   "id": 36,
+   "tipo": "figura_8",
+   "semilla": 2105948965,
+   "controlador": "pid",
+   "trayectoria": {
+    "tipo": "lemniscate",
+    "parametros": {
+     "A": 1.44,
+     "B": 0.63,
+     "period": 6.71,
+     "laps": 7,
+     "alt": 1.32,
+     "yaw": -107.0
+    }
+   },
+   "duracion_s": 51.97,
+   "excitacion": 0.037,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": null,
+   "actitud": null,
+   "efecto_suelo": true,
+   "particion": "validacion",
+   "referencia": {
+    "alt_min_m": 1.32,
+    "acc_h_max": 1.466,
+    "acc_v_max": 0.0,
+    "vel_max": 1.472
+   },
+   "filas": 5197,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 5.9,
+   "archivo": "vuelos/vuelo_036_figura_8.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1506.5,
+     1698.9
+    ],
+    "inclinacion_max_deg": 11.4,
+    "velocidad_max_m_s": 1.55,
+    "p_q_r_max_rad_s": 0.8,
+    "altura_m": [
+     1.3,
+     1.35
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 37,
+   "tipo": "figura_8",
+   "semilla": 1835174055,
+   "controlador": "pid",
+   "trayectoria": {
+    "tipo": "lemniscate",
+    "parametros": {
+     "A": 1.71,
+     "B": 1.18,
+     "period": 11.94,
+     "laps": 4,
+     "alt": 2.69,
+     "yaw": 120.4
+    }
+   },
+   "duracion_s": 52.76,
+   "excitacion": 0.05,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": {
+    "mean_speed": 3.77,
+    "mean_from_deg": 44.4,
+    "turbulence_sigma": 0.26
+   },
+   "carga": null,
+   "actitud": null,
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": {
+    "alt_min_m": 2.69,
+    "acc_h_max": 0.739,
+    "acc_v_max": 0.0,
+    "vel_max": 1.093
+   },
+   "filas": 5276,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 6.0,
+   "archivo": "vuelos/vuelo_037_figura_8.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1475.4,
+     1737.5
+    ],
+    "inclinacion_max_deg": 11.7,
+    "velocidad_max_m_s": 1.15,
+    "p_q_r_max_rad_s": 0.89,
+    "altura_m": [
+     2.63,
+     2.72
+    ],
+    "viento_max_m_s": 4.54
+   }
+  },
+  {
+   "id": 38,
+   "tipo": "figura_8",
+   "semilla": 1959428841,
+   "controlador": "pid",
+   "trayectoria": {
+    "tipo": "lemniscate",
+    "parametros": {
+     "A": 2.4,
+     "B": 0.97,
+     "period": 10.32,
+     "laps": 4,
+     "alt": 2.95,
+     "yaw": -4.1
+    }
+   },
+   "duracion_s": 46.28,
+   "excitacion": 0.064,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": null,
+   "actitud": null,
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": {
+    "alt_min_m": 2.95,
+    "acc_h_max": 0.994,
+    "acc_v_max": 0.0,
+    "vel_max": 1.576
+   },
+   "filas": 4628,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 5.3,
+   "archivo": "vuelos/vuelo_038_figura_8.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1460.9,
+     1768.8
+    ],
+    "inclinacion_max_deg": 11.6,
+    "velocidad_max_m_s": 1.66,
+    "p_q_r_max_rad_s": 1.33,
+    "altura_m": [
+     2.91,
+     2.99
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 39,
+   "tipo": "figura_8",
+   "semilla": 1685054062,
+   "controlador": "mpc",
+   "trayectoria": {
+    "tipo": "lemniscate",
+    "parametros": {
+     "A": 2.56,
+     "B": 1.51,
+     "period": 6.85,
+     "laps": 7,
+     "alt": 2.95,
+     "yaw": -29.9
+    }
+   },
+   "duracion_s": 52.95,
+   "excitacion": 0.042,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": null,
+   "actitud": null,
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": {
+    "alt_min_m": 2.95,
+    "acc_h_max": 2.997,
+    "acc_v_max": 0.0,
+    "vel_max": 2.726
+   },
+   "filas": 5295,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 8.2,
+   "archivo": "vuelos/vuelo_039_figura_8.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1404.7,
+     1784.6
+    ],
+    "inclinacion_max_deg": 20.3,
+    "velocidad_max_m_s": 2.76,
+    "p_q_r_max_rad_s": 1.17,
+    "altura_m": [
+     2.92,
+     2.98
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 40,
+   "tipo": "figura_8",
+   "semilla": 1705682771,
+   "controlador": "pid",
+   "trayectoria": {
+    "tipo": "lemniscate",
+    "parametros": {
+     "A": 1.07,
+     "B": 1.24,
+     "period": 7.77,
+     "laps": 6,
+     "alt": 2.13,
+     "yaw": -58.9
+    }
+   },
+   "duracion_s": 51.62,
+   "excitacion": 0.054,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": null,
+   "actitud": null,
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": {
+    "alt_min_m": 2.13,
+    "acc_h_max": 1.697,
+    "acc_v_max": 0.0,
+    "vel_max": 1.324
+   },
+   "filas": 5162,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 5.6,
+   "archivo": "vuelos/vuelo_040_figura_8.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1458.2,
+     1767.3
+    ],
+    "inclinacion_max_deg": 13.7,
+    "velocidad_max_m_s": 1.38,
+    "p_q_r_max_rad_s": 1.39,
+    "altura_m": [
+     2.09,
+     2.17
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 41,
+   "tipo": "figura_8",
+   "semilla": 673680966,
+   "controlador": "mpc",
+   "trayectoria": {
+    "tipo": "lemniscate",
+    "parametros": {
+     "A": 2.5,
+     "B": 1.37,
+     "period": 5.24,
+     "laps": 9,
+     "alt": 2.75,
+     "yaw": -10.5
+    }
+   },
+   "duracion_s": 52.16,
+   "excitacion": 0.049,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": {
+    "mean_speed": 3.89,
+    "mean_from_deg": 54.8,
+    "turbulence_sigma": 1.15,
+    "gust_amplitude": 3.68,
+    "gust_start": 24.2,
+    "gust_duration": 2.56,
+    "gust_from_deg": 308.9
+   },
+   "carga": null,
+   "actitud": null,
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": {
+    "alt_min_m": 2.75,
+    "acc_h_max": 4.759,
+    "acc_v_max": 0.0,
+    "vel_max": 3.418
+   },
+   "filas": 5216,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 8.5,
+   "archivo": "vuelos/vuelo_041_figura_8.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1036.9,
+     1828.4
+    ],
+    "inclinacion_max_deg": 31.2,
+    "velocidad_max_m_s": 3.56,
+    "p_q_r_max_rad_s": 1.81,
+    "altura_m": [
+     2.71,
+     2.77
+    ],
+    "viento_max_m_s": 6.67
+   }
+  },
+  {
+   "id": 42,
+   "tipo": "figura_8",
+   "semilla": 1704120305,
+   "controlador": "mpc",
+   "trayectoria": {
+    "tipo": "lemniscate",
+    "parametros": {
+     "A": 1.49,
+     "B": 1.72,
+     "period": 5.51,
+     "laps": 8,
+     "alt": 3.01,
+     "yaw": -148.7
+    }
+   },
+   "duracion_s": 49.08,
+   "excitacion": 0.051,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": null,
+   "actitud": null,
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": {
+    "alt_min_m": 3.01,
+    "acc_h_max": 4.683,
+    "acc_v_max": 0.0,
+    "vel_max": 2.595
+   },
+   "filas": 4908,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 7.5,
+   "archivo": "vuelos/vuelo_042_figura_8.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1041.7,
+     1880.6
+    ],
+    "inclinacion_max_deg": 30.5,
+    "velocidad_max_m_s": 2.65,
+    "p_q_r_max_rad_s": 1.75,
+    "altura_m": [
+     2.99,
+     3.04
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 43,
+   "tipo": "figura_8",
+   "semilla": 1457289767,
+   "controlador": "pid",
+   "trayectoria": {
+    "tipo": "lemniscate",
+    "parametros": {
+     "A": 1.59,
+     "B": 0.74,
+     "period": 10.25,
+     "laps": 4,
+     "alt": 2.15,
+     "yaw": 63.6
+    }
+   },
+   "duracion_s": 46.0,
+   "excitacion": 0.063,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": null,
+   "actitud": null,
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": {
+    "alt_min_m": 2.15,
+    "acc_h_max": 0.717,
+    "acc_v_max": 0.0,
+    "vel_max": 1.075
+   },
+   "filas": 4600,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 4.9,
+   "archivo": "vuelos/vuelo_043_figura_8.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1440.3,
+     1789.6
+    ],
+    "inclinacion_max_deg": 9.1,
+    "velocidad_max_m_s": 1.21,
+    "p_q_r_max_rad_s": 1.08,
+    "altura_m": [
+     2.09,
+     2.2
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 44,
+   "tipo": "figura_8",
+   "semilla": 1082381733,
+   "controlador": "pid",
+   "trayectoria": {
+    "tipo": "lemniscate",
+    "parametros": {
+     "A": 1.45,
+     "B": 1.27,
+     "period": 10.7,
+     "laps": 4,
+     "alt": 3.0,
+     "yaw": -117.1
+    }
+   },
+   "duracion_s": 47.8,
+   "excitacion": 0.061,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": null,
+   "actitud": null,
+   "efecto_suelo": true,
+   "particion": "prueba",
+   "referencia": {
+    "alt_min_m": 3.0,
+    "acc_h_max": 0.947,
+    "acc_v_max": 0.0,
+    "vel_max": 1.132
+   },
+   "filas": 4780,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 5.3,
+   "archivo": "vuelos/vuelo_044_figura_8.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1439.8,
+     1765.8
+    ],
+    "inclinacion_max_deg": 9.7,
+    "velocidad_max_m_s": 1.2,
+    "p_q_r_max_rad_s": 0.96,
+    "altura_m": [
+     2.97,
+     3.05
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 45,
+   "tipo": "helice",
+   "semilla": 1547156811,
+   "controlador": "pid",
+   "trayectoria": {
+    "tipo": "helix",
+    "parametros": {
+     "radius": 1.67,
+     "climb": 0.35,
+     "period": 11.78,
+     "laps": 3,
+     "alt": 1.67,
+     "yaw": 166.1
+    }
+   },
+   "duracion_s": 40.34,
+   "excitacion": 0.069,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": null,
+   "actitud": null,
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": {
+    "alt_min_m": 1.67,
+    "acc_h_max": 0.572,
+    "acc_v_max": 0.019,
+    "vel_max": 0.891
+   },
+   "filas": 4034,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 4.4,
+   "archivo": "vuelos/vuelo_045_helice.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1405.7,
+     1779.6
+    ],
+    "inclinacion_max_deg": 8.0,
+    "velocidad_max_m_s": 1.03,
+    "p_q_r_max_rad_s": 1.16,
+    "altura_m": [
+     1.66,
+     2.75
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 46,
+   "tipo": "helice",
+   "semilla": 12572658,
+   "controlador": "mpc",
+   "trayectoria": {
+    "tipo": "helix",
+    "parametros": {
+     "radius": 1.77,
+     "climb": 0.0,
+     "period": 11.98,
+     "laps": 3,
+     "alt": 2.89,
+     "yaw": 157.4
+    }
+   },
+   "duracion_s": 40.94,
+   "excitacion": 0.064,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": {
+    "mean_speed": 2.64,
+    "mean_from_deg": 80.7,
+    "turbulence_sigma": 0.36,
+    "gust_amplitude": 1.6,
+    "gust_start": 26.2,
+    "gust_duration": 1.23,
+    "gust_from_deg": 308.8
+   },
+   "carga": null,
+   "actitud": null,
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": {
+    "alt_min_m": 2.89,
+    "acc_h_max": 0.595,
+    "acc_v_max": 0.0,
+    "vel_max": 0.928
+   },
+   "filas": 4094,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 6.6,
+   "archivo": "vuelos/vuelo_046_helice.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1411.6,
+     1781.5
+    ],
+    "inclinacion_max_deg": 8.8,
+    "velocidad_max_m_s": 1.0,
+    "p_q_r_max_rad_s": 1.06,
+    "altura_m": [
+     2.86,
+     2.92
+    ],
+    "viento_max_m_s": 3.32
+   }
+  },
+  {
+   "id": 47,
+   "tipo": "helice",
+   "semilla": 1850588683,
+   "controlador": "mpc",
+   "trayectoria": {
+    "tipo": "helix",
+    "parametros": {
+     "radius": 1.73,
+     "climb": 0.0,
+     "period": 6.32,
+     "laps": 7,
+     "alt": 2.79,
+     "yaw": -97.8
+    }
+   },
+   "duracion_s": 49.24,
+   "excitacion": 0.04,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": {
+    "mean_speed": 1.09,
+    "mean_from_deg": 262.2,
+    "turbulence_sigma": 0.24,
+    "gust_amplitude": 2.85,
+    "gust_start": 19.0,
+    "gust_duration": 1.16,
+    "gust_from_deg": 107.8
+   },
+   "carga": null,
+   "actitud": null,
+   "efecto_suelo": true,
+   "particion": "validacion",
+   "referencia": {
+    "alt_min_m": 2.79,
+    "acc_h_max": 1.71,
+    "acc_v_max": 0.0,
+    "vel_max": 1.72
+   },
+   "filas": 4924,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 7.8,
+   "archivo": "vuelos/vuelo_047_helice.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1409.5,
+     1761.8
+    ],
+    "inclinacion_max_deg": 13.7,
+    "velocidad_max_m_s": 1.79,
+    "p_q_r_max_rad_s": 0.91,
+    "altura_m": [
+     2.76,
+     2.81
+    ],
+    "viento_max_m_s": 1.84
+   }
+  },
+  {
+   "id": 48,
+   "tipo": "helice",
+   "semilla": 116985117,
+   "controlador": "mpc",
+   "trayectoria": {
+    "tipo": "helix",
+    "parametros": {
+     "radius": 1.22,
+     "climb": 0.05,
+     "period": 10.81,
+     "laps": 4,
+     "alt": 2.38,
+     "yaw": -120.1
+    }
+   },
+   "duracion_s": 48.24,
+   "excitacion": 0.063,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": null,
+   "actitud": null,
+   "efecto_suelo": true,
+   "particion": "prueba",
+   "referencia": {
+    "alt_min_m": 2.38,
+    "acc_h_max": 0.458,
+    "acc_v_max": 0.003,
+    "vel_max": 0.709
+   },
+   "filas": 4824,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 7.1,
+   "archivo": "vuelos/vuelo_048_helice.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1435.7,
+     1758.4
+    ],
+    "inclinacion_max_deg": 7.3,
+    "velocidad_max_m_s": 0.79,
+    "p_q_r_max_rad_s": 1.2,
+    "altura_m": [
+     2.38,
+     2.6
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 49,
+   "tipo": "helice",
+   "semilla": 307778144,
+   "controlador": "mpc",
+   "trayectoria": {
+    "tipo": "helix",
+    "parametros": {
+     "radius": 2.7,
+     "climb": 0.33,
+     "period": 11.5,
+     "laps": 3,
+     "alt": 1.69,
+     "yaw": -156.6
+    }
+   },
+   "duracion_s": 39.5,
+   "excitacion": 0.031,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": {
+    "mean_speed": 2.41,
+    "mean_from_deg": 243.1,
+    "turbulence_sigma": 1.01,
+    "gust_amplitude": 3.14,
+    "gust_start": 27.7,
+    "gust_duration": 2.32,
+    "gust_from_deg": 314.1
+   },
+   "carga": null,
+   "actitud": null,
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": {
+    "alt_min_m": 1.69,
+    "acc_h_max": 0.949,
+    "acc_v_max": 0.018,
+    "vel_max": 1.475
+   },
+   "filas": 3950,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 6.1,
+   "archivo": "vuelos/vuelo_049_helice.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1488.8,
+     1697.0
+    ],
+    "inclinacion_max_deg": 8.5,
+    "velocidad_max_m_s": 1.55,
+    "p_q_r_max_rad_s": 0.68,
+    "altura_m": [
+     1.69,
+     2.69
+    ],
+    "viento_max_m_s": 4.54
+   }
+  },
+  {
+   "id": 50,
+   "tipo": "helice",
+   "semilla": 1056399064,
+   "controlador": "pid",
+   "trayectoria": {
+    "tipo": "helix",
+    "parametros": {
+     "radius": 2.47,
+     "climb": 0.0,
+     "period": 7.93,
+     "laps": 5,
+     "alt": 1.71,
+     "yaw": -91.1
+    }
+   },
+   "duracion_s": 44.65,
+   "excitacion": 0.033,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": null,
+   "actitud": null,
+   "efecto_suelo": true,
+   "particion": "prueba",
+   "referencia": {
+    "alt_min_m": 1.71,
+    "acc_h_max": 1.551,
+    "acc_v_max": 0.0,
+    "vel_max": 1.957
+   },
+   "filas": 4465,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 5.0,
+   "archivo": "vuelos/vuelo_050_helice.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1513.5,
+     1711.1
+    ],
+    "inclinacion_max_deg": 11.9,
+    "velocidad_max_m_s": 2.07,
+    "p_q_r_max_rad_s": 0.75,
+    "altura_m": [
+     1.68,
+     1.74
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 51,
+   "tipo": "helice",
+   "semilla": 406952419,
+   "controlador": "pid",
+   "trayectoria": {
+    "tipo": "helix",
+    "parametros": {
+     "radius": 1.77,
+     "climb": 0.0,
+     "period": 10.87,
+     "laps": 4,
+     "alt": 1.79,
+     "yaw": 21.6
+    }
+   },
+   "duracion_s": 48.48,
+   "excitacion": 0.059,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": null,
+   "actitud": null,
+   "efecto_suelo": true,
+   "particion": "validacion",
+   "referencia": {
+    "alt_min_m": 1.79,
+    "acc_h_max": 0.661,
+    "acc_v_max": 0.0,
+    "vel_max": 1.023
+   },
+   "filas": 4848,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 5.5,
+   "archivo": "vuelos/vuelo_051_helice.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1441.1,
+     1773.6
+    ],
+    "inclinacion_max_deg": 8.9,
+    "velocidad_max_m_s": 1.15,
+    "p_q_r_max_rad_s": 1.04,
+    "altura_m": [
+     1.75,
+     1.84
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 52,
+   "tipo": "helice",
+   "semilla": 1809573965,
+   "controlador": "mpc",
+   "trayectoria": {
+    "tipo": "helix",
+    "parametros": {
+     "radius": 2.0,
+     "climb": 0.0,
+     "period": 5.0,
+     "laps": 8,
+     "alt": 1.91,
+     "yaw": 14.1
+    }
+   },
+   "duracion_s": 45.0,
+   "excitacion": 0.053,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": {
+    "mean_speed": 1.02,
+    "mean_from_deg": 334.8,
+    "turbulence_sigma": 0.71
+   },
+   "carga": null,
+   "actitud": null,
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": {
+    "alt_min_m": 1.91,
+    "acc_h_max": 3.158,
+    "acc_v_max": 0.0,
+    "vel_max": 2.513
+   },
+   "filas": 4500,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 7.5,
+   "archivo": "vuelos/vuelo_052_helice.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1290.5,
+     1812.4
+    ],
+    "inclinacion_max_deg": 22.9,
+    "velocidad_max_m_s": 2.61,
+    "p_q_r_max_rad_s": 1.37,
+    "altura_m": [
+     1.88,
+     1.93
+    ],
+    "viento_max_m_s": 2.35
+   }
+  },
+  {
+   "id": 53,
+   "tipo": "helice",
+   "semilla": 645079550,
+   "controlador": "pid",
+   "trayectoria": {
+    "tipo": "helix",
+    "parametros": {
+     "radius": 2.85,
+     "climb": 0.0,
+     "period": 6.32,
+     "laps": 7,
+     "alt": 2.02,
+     "yaw": 47.4
+    }
+   },
+   "duracion_s": 49.24,
+   "excitacion": 0.051,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": {
+    "mean_speed": 2.29,
+    "mean_from_deg": 66.4,
+    "turbulence_sigma": 0.7,
+    "gust_amplitude": 2.08,
+    "gust_start": 6.0,
+    "gust_duration": 1.46,
+    "gust_from_deg": 74.0
+   },
+   "carga": null,
+   "actitud": null,
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": {
+    "alt_min_m": 2.02,
+    "acc_h_max": 2.817,
+    "acc_v_max": 0.0,
+    "vel_max": 2.833
+   },
+   "filas": 4924,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 5.7,
+   "archivo": "vuelos/vuelo_053_helice.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1446.7,
+     1767.4
+    ],
+    "inclinacion_max_deg": 24.2,
+    "velocidad_max_m_s": 2.94,
+    "p_q_r_max_rad_s": 1.25,
+    "altura_m": [
+     1.98,
+     2.05
+    ],
+    "viento_max_m_s": 5.2
+   }
+  },
+  {
+   "id": 54,
+   "tipo": "helice",
+   "semilla": 2013002403,
+   "controlador": "mpc",
+   "trayectoria": {
+    "tipo": "helix",
+    "parametros": {
+     "radius": 2.66,
+     "climb": 0.68,
+     "period": 7.12,
+     "laps": 6,
+     "alt": 2.44,
+     "yaw": -172.9
+    }
+   },
+   "duracion_s": 47.72,
+   "excitacion": 0.03,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": null,
+   "actitud": null,
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": {
+    "alt_min_m": 2.44,
+    "acc_h_max": 2.071,
+    "acc_v_max": 0.06,
+    "vel_max": 2.349
+   },
+   "filas": 4772,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 7.6,
+   "archivo": "vuelos/vuelo_054_helice.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1413.6,
+     1754.5
+    ],
+    "inclinacion_max_deg": 14.9,
+    "velocidad_max_m_s": 2.4,
+    "p_q_r_max_rad_s": 0.76,
+    "altura_m": [
+     2.44,
+     6.54
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 55,
+   "tipo": "escalones",
+   "semilla": 687793003,
+   "controlador": "pid",
+   "trayectoria": {
+    "tipo": "step_waypoints",
+    "parametros": {
+     "size": 0.53,
+     "dz": 0.35,
+     "alt": 1.61,
+     "hold": 2.7,
+     "yaw": 168.6
+    }
+   },
+   "duracion_s": 20.9,
+   "excitacion": 0.043,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": null,
+   "actitud": null,
+   "efecto_suelo": true,
+   "particion": "prueba",
+   "referencia": {
+    "alt_min_m": 1.61,
+    "acc_h_max": 0.0,
+    "acc_v_max": 0.0,
+    "vel_max": 0.0
+   },
+   "filas": 2090,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 2.4,
+   "archivo": "vuelos/vuelo_055_escalones.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1000.0,
+     2000.0
+    ],
+    "inclinacion_max_deg": 29.4,
+    "velocidad_max_m_s": 1.54,
+    "p_q_r_max_rad_s": 4.33,
+    "altura_m": [
+     1.57,
+     1.96
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 56,
+   "tipo": "escalones",
+   "semilla": 1510979546,
+   "controlador": "pid",
+   "trayectoria": {
+    "tipo": "step_waypoints",
+    "parametros": {
+     "size": 1.64,
+     "dz": -0.42,
+     "alt": 2.04,
+     "hold": 3.83,
+     "yaw": 113.0
+    }
+   },
+   "duracion_s": 28.81,
+   "excitacion": 0.04,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": null,
+   "actitud": null,
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": {
+    "alt_min_m": 1.62,
+    "acc_h_max": 0.0,
+    "acc_v_max": 0.0,
+    "vel_max": 0.0
+   },
+   "filas": 2881,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 3.3,
+   "archivo": "vuelos/vuelo_056_escalones.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1000.0,
+     2000.0
+    ],
+    "inclinacion_max_deg": 31.3,
+    "velocidad_max_m_s": 3.14,
+    "p_q_r_max_rad_s": 4.73,
+    "altura_m": [
+     1.61,
+     2.06
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 57,
+   "tipo": "escalones",
+   "semilla": 1696534466,
+   "controlador": "mpc",
+   "trayectoria": {
+    "tipo": "step_waypoints",
+    "parametros": {
+     "size": 0.93,
+     "dz": 0.26,
+     "alt": 2.65,
+     "hold": 3.57,
+     "yaw": -137.4
+    }
+   },
+   "duracion_s": 26.99,
+   "excitacion": 0.052,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": null,
+   "actitud": null,
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": {
+    "alt_min_m": 2.65,
+    "acc_h_max": 0.0,
+    "acc_v_max": 0.0,
+    "vel_max": 0.0
+   },
+   "filas": 2699,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 4.3,
+   "archivo": "vuelos/vuelo_057_escalones.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1000.0,
+     1972.3
+    ],
+    "inclinacion_max_deg": 28.5,
+    "velocidad_max_m_s": 1.95,
+    "p_q_r_max_rad_s": 4.18,
+    "altura_m": [
+     2.62,
+     2.93
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 58,
+   "tipo": "escalones",
+   "semilla": 932808654,
+   "controlador": "mpc",
+   "trayectoria": {
+    "tipo": "step_waypoints",
+    "parametros": {
+     "size": 1.59,
+     "dz": 1.23,
+     "alt": 1.71,
+     "hold": 3.14,
+     "yaw": 19.5
+    }
+   },
+   "duracion_s": 23.98,
+   "excitacion": 0.064,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": null,
+   "actitud": null,
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": {
+    "alt_min_m": 1.71,
+    "acc_h_max": 0.0,
+    "acc_v_max": 0.0,
+    "vel_max": 0.0
+   },
+   "filas": 2398,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 3.8,
+   "archivo": "vuelos/vuelo_058_escalones.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1000.0,
+     2000.0
+    ],
+    "inclinacion_max_deg": 30.6,
+    "velocidad_max_m_s": 2.87,
+    "p_q_r_max_rad_s": 5.33,
+    "altura_m": [
+     1.68,
+     2.94
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 59,
+   "tipo": "escalones",
+   "semilla": 944355191,
+   "controlador": "pid",
+   "trayectoria": {
+    "tipo": "step_waypoints",
+    "parametros": {
+     "size": 2.32,
+     "dz": -0.12,
+     "alt": 2.84,
+     "hold": 3.49,
+     "yaw": 45.8
+    }
+   },
+   "duracion_s": 26.43,
+   "excitacion": 0.053,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": {
+    "mean_speed": 1.05,
+    "mean_from_deg": 285.3,
+    "turbulence_sigma": 0.53,
+    "gust_amplitude": 1.4,
+    "gust_start": 13.3,
+    "gust_duration": 1.2,
+    "gust_from_deg": 131.6
+   },
+   "carga": null,
+   "actitud": null,
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": {
+    "alt_min_m": 2.72,
+    "acc_h_max": 0.0,
+    "acc_v_max": 0.0,
+    "vel_max": 0.0
+   },
+   "filas": 2643,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 2.8,
+   "archivo": "vuelos/vuelo_059_escalones.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1000.0,
+     2000.0
+    ],
+    "inclinacion_max_deg": 31.8,
+    "velocidad_max_m_s": 3.19,
+    "p_q_r_max_rad_s": 3.82,
+    "altura_m": [
+     2.7,
+     2.88
+    ],
+    "viento_max_m_s": 2.18
+   }
+  },
+  {
+   "id": 60,
+   "tipo": "escalones",
+   "semilla": 129214503,
+   "controlador": "mpc",
+   "trayectoria": {
+    "tipo": "step_waypoints",
+    "parametros": {
+     "size": 1.01,
+     "dz": 1.3,
+     "alt": 2.64,
+     "hold": 4.36,
+     "yaw": 151.2
+    }
+   },
+   "duracion_s": 32.52,
+   "excitacion": 0.054,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": null,
+   "actitud": null,
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": {
+    "alt_min_m": 2.64,
+    "acc_h_max": 0.0,
+    "acc_v_max": 0.0,
+    "vel_max": 0.0
+   },
+   "filas": 3252,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 5.1,
+   "archivo": "vuelos/vuelo_060_escalones.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1000.0,
+     1996.3
+    ],
+    "inclinacion_max_deg": 27.9,
+    "velocidad_max_m_s": 2.23,
+    "p_q_r_max_rad_s": 4.7,
+    "altura_m": [
+     2.59,
+     3.94
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 61,
+   "tipo": "escalones",
+   "semilla": 1510371457,
+   "controlador": "mpc",
+   "trayectoria": {
+    "tipo": "step_waypoints",
+    "parametros": {
+     "size": 1.75,
+     "dz": 0.29,
+     "alt": 1.91,
+     "hold": 4.48,
+     "yaw": -136.5
+    }
+   },
+   "duracion_s": 33.36,
+   "excitacion": 0.033,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": null,
+   "actitud": null,
+   "efecto_suelo": true,
+   "particion": "validacion",
+   "referencia": {
+    "alt_min_m": 1.91,
+    "acc_h_max": 0.0,
+    "acc_v_max": 0.0,
+    "vel_max": 0.0
+   },
+   "filas": 3336,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 5.0,
+   "archivo": "vuelos/vuelo_061_escalones.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1000.0,
+     2000.0
+    ],
+    "inclinacion_max_deg": 31.2,
+    "velocidad_max_m_s": 3.03,
+    "p_q_r_max_rad_s": 5.23,
+    "altura_m": [
+     1.88,
+     2.21
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 62,
+   "tipo": "escalones",
+   "semilla": 1464725691,
+   "controlador": "pid",
+   "trayectoria": {
+    "tipo": "step_waypoints",
+    "parametros": {
+     "size": 1.34,
+     "dz": 1.23,
+     "alt": 1.68,
+     "hold": 3.89,
+     "yaw": -127.1
+    }
+   },
+   "duracion_s": 29.23,
+   "excitacion": 0.064,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": null,
+   "actitud": null,
+   "efecto_suelo": true,
+   "particion": "validacion",
+   "referencia": {
+    "alt_min_m": 1.68,
+    "acc_h_max": 0.0,
+    "acc_v_max": 0.0,
+    "vel_max": 0.0
+   },
+   "filas": 2923,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 3.4,
+   "archivo": "vuelos/vuelo_062_escalones.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1000.0,
+     2000.0
+    ],
+    "inclinacion_max_deg": 30.9,
+    "velocidad_max_m_s": 2.91,
+    "p_q_r_max_rad_s": 4.6,
+    "altura_m": [
+     1.66,
+     2.95
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 63,
+   "tipo": "escalones",
+   "semilla": 1126298502,
+   "controlador": "mpc",
+   "trayectoria": {
+    "tipo": "step_waypoints",
+    "parametros": {
+     "size": 2.34,
+     "dz": 0.36,
+     "alt": 1.86,
+     "hold": 3.92,
+     "yaw": -10.2
+    }
+   },
+   "duracion_s": 29.44,
+   "excitacion": 0.062,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": {
+    "mean_speed": 2.97,
+    "mean_from_deg": 132.8,
+    "turbulence_sigma": 1.08,
+    "gust_amplitude": 1.37,
+    "gust_start": 22.8,
+    "gust_duration": 1.71,
+    "gust_from_deg": 246.6
+   },
+   "carga": null,
+   "actitud": null,
+   "efecto_suelo": true,
+   "particion": "prueba",
+   "referencia": {
+    "alt_min_m": 1.86,
+    "acc_h_max": 0.0,
+    "acc_v_max": 0.0,
+    "vel_max": 0.0
+   },
+   "filas": 2944,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 4.8,
+   "archivo": "vuelos/vuelo_063_escalones.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1000.0,
+     1999.5
+    ],
+    "inclinacion_max_deg": 31.1,
+    "velocidad_max_m_s": 3.56,
+    "p_q_r_max_rad_s": 4.94,
+    "altura_m": [
+     1.82,
+     2.25
+    ],
+    "viento_max_m_s": 4.57
+   }
+  },
+  {
+   "id": 64,
+   "tipo": "escalones",
+   "semilla": 99030876,
+   "controlador": "pid",
+   "trayectoria": {
+    "tipo": "step_waypoints",
+    "parametros": {
+     "size": 2.47,
+     "dz": 0.35,
+     "alt": 2.85,
+     "hold": 3.66,
+     "yaw": 94.3
+    }
+   },
+   "duracion_s": 27.62,
+   "excitacion": 0.035,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": null,
+   "actitud": null,
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": {
+    "alt_min_m": 2.85,
+    "acc_h_max": 0.0,
+    "acc_v_max": 0.0,
+    "vel_max": 0.0
+   },
+   "filas": 2762,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 3.2,
+   "archivo": "vuelos/vuelo_064_escalones.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1000.0,
+     2000.0
+    ],
+    "inclinacion_max_deg": 30.7,
+    "velocidad_max_m_s": 3.19,
+    "p_q_r_max_rad_s": 4.44,
+    "altura_m": [
+     2.81,
+     3.21
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 65,
+   "tipo": "escalones",
+   "semilla": 1942849812,
+   "controlador": "mpc",
+   "trayectoria": {
+    "tipo": "step_waypoints",
+    "parametros": {
+     "size": 1.9,
+     "dz": -0.43,
+     "alt": 2.67,
+     "hold": 3.37,
+     "yaw": 76.9
+    }
+   },
+   "duracion_s": 25.59,
+   "excitacion": 0.042,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": {
+    "t": 15.6,
+    "mass_kg": 0.261,
+    "offset_m": [
+     -0.0,
+     -0.038,
+     0.055
+    ],
+    "suelta_en": null
+   },
+   "actitud": null,
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": {
+    "alt_min_m": 2.24,
+    "acc_h_max": 0.0,
+    "acc_v_max": 0.0,
+    "vel_max": 0.0
+   },
+   "filas": 2559,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 4.2,
+   "archivo": "vuelos/vuelo_065_escalones.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1000.0,
+     1999.4
+    ],
+    "inclinacion_max_deg": 30.5,
+    "velocidad_max_m_s": 3.16,
+    "p_q_r_max_rad_s": 5.1,
+    "altura_m": [
+     2.23,
+     2.69
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 66,
+   "tipo": "escalones",
+   "semilla": 1686188274,
+   "controlador": "pid",
+   "trayectoria": {
+    "tipo": "step_waypoints",
+    "parametros": {
+     "size": 1.68,
+     "dz": 1.05,
+     "alt": 2.58,
+     "hold": 4.5,
+     "yaw": 160.0
+    }
+   },
+   "duracion_s": 33.5,
+   "excitacion": 0.064,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": {
+    "mean_speed": 2.05,
+    "mean_from_deg": 136.4,
+    "turbulence_sigma": 0.65,
+    "gust_amplitude": 3.49,
+    "gust_start": 13.2,
+    "gust_duration": 2.27,
+    "gust_from_deg": 9.4
+   },
+   "carga": {
+    "t": 13.9,
+    "mass_kg": 0.245,
+    "offset_m": [
+     -0.01,
+     0.019,
+     0.033
+    ],
+    "suelta_en": null
+   },
+   "actitud": null,
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": {
+    "alt_min_m": 2.58,
+    "acc_h_max": 0.0,
+    "acc_v_max": 0.0,
+    "vel_max": 0.0
+   },
+   "filas": 3350,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 3.9,
+   "archivo": "vuelos/vuelo_066_escalones.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1000.0,
+     2000.0
+    ],
+    "inclinacion_max_deg": 31.5,
+    "velocidad_max_m_s": 3.12,
+    "p_q_r_max_rad_s": 4.65,
+    "altura_m": [
+     2.52,
+     3.65
+    ],
+    "viento_max_m_s": 3.04
+   }
+  },
+  {
+   "id": 67,
+   "tipo": "actitud_libre",
+   "semilla": 506270452,
+   "controlador": "actitud",
+   "trayectoria": null,
+   "duracion_s": 40.0,
+   "excitacion": 0.039,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": {
+    "t": 8.9,
+    "mass_kg": 0.197,
+    "offset_m": [
+     -0.025,
+     0.019,
+     0.015
+    ],
+    "suelta_en": 19.3
+   },
+   "actitud": {
+    "inclinacion_max_deg": 15.6,
+    "escalon_min_s": 0.3,
+    "escalon_max_s": 1.17,
+    "rumbo_cada_s": 4.42,
+    "altura_min_m": 1.5,
+    "altura_max_m": 4.0,
+    "altura_cada_s": 5.66,
+    "rumbo_inicial_deg": 97.8,
+    "desde_el_suelo": false
+   },
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": null,
+   "filas": 4000,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 3.9,
+   "archivo": "vuelos/vuelo_067_actitud_libre.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1000.0,
+     2000.0
+    ],
+    "inclinacion_max_deg": 19.2,
+    "velocidad_max_m_s": 5.09,
+    "p_q_r_max_rad_s": 4.66,
+    "altura_m": [
+     1.63,
+     3.88
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 68,
+   "tipo": "actitud_libre",
+   "semilla": 1764297811,
+   "controlador": "actitud",
+   "trayectoria": null,
+   "duracion_s": 40.0,
+   "excitacion": 0.043,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": {
+    "mean_speed": 3.49,
+    "mean_from_deg": 331.2,
+    "turbulence_sigma": 1.02,
+    "gust_amplitude": 1.75,
+    "gust_start": 16.1,
+    "gust_duration": 2.42,
+    "gust_from_deg": 171.0
+   },
+   "carga": null,
+   "actitud": {
+    "inclinacion_max_deg": 10.7,
+    "escalon_min_s": 0.3,
+    "escalon_max_s": 0.82,
+    "rumbo_cada_s": 3.39,
+    "altura_min_m": 1.5,
+    "altura_max_m": 4.0,
+    "altura_cada_s": 4.55,
+    "rumbo_inicial_deg": 66.5,
+    "desde_el_suelo": false
+   },
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": null,
+   "filas": 4000,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 3.9,
+   "archivo": "vuelos/vuelo_068_actitud_libre.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1000.0,
+     2000.0
+    ],
+    "inclinacion_max_deg": 19.2,
+    "velocidad_max_m_s": 4.32,
+    "p_q_r_max_rad_s": 4.72,
+    "altura_m": [
+     1.61,
+     3.69
+    ],
+    "viento_max_m_s": 4.68
+   }
+  },
+  {
+   "id": 69,
+   "tipo": "actitud_libre",
+   "semilla": 1878626219,
+   "controlador": "actitud",
+   "trayectoria": null,
+   "duracion_s": 40.0,
+   "excitacion": 0.032,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": {
+    "mean_speed": 1.18,
+    "mean_from_deg": 4.4,
+    "turbulence_sigma": 1.1,
+    "gust_amplitude": 2.22,
+    "gust_start": 15.8,
+    "gust_duration": 2.02,
+    "gust_from_deg": 131.3
+   },
+   "carga": null,
+   "actitud": {
+    "inclinacion_max_deg": 18.8,
+    "escalon_min_s": 0.3,
+    "escalon_max_s": 0.97,
+    "rumbo_cada_s": 3.25,
+    "altura_min_m": 1.5,
+    "altura_max_m": 4.0,
+    "altura_cada_s": 4.29,
+    "rumbo_inicial_deg": 124.6,
+    "desde_el_suelo": false
+   },
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": null,
+   "filas": 4000,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 4.0,
+   "archivo": "vuelos/vuelo_069_actitud_libre.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1000.0,
+     2000.0
+    ],
+    "inclinacion_max_deg": 27.7,
+    "velocidad_max_m_s": 6.24,
+    "p_q_r_max_rad_s": 5.25,
+    "altura_m": [
+     1.73,
+     3.36
+    ],
+    "viento_max_m_s": 2.57
+   }
+  },
+  {
+   "id": 70,
+   "tipo": "actitud_libre",
+   "semilla": 126416563,
+   "controlador": "actitud",
+   "trayectoria": null,
+   "duracion_s": 40.0,
+   "excitacion": 0.021,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": {
+    "mean_speed": 1.58,
+    "mean_from_deg": 293.6,
+    "turbulence_sigma": 0.66,
+    "gust_amplitude": 3.02,
+    "gust_start": 23.1,
+    "gust_duration": 1.84,
+    "gust_from_deg": 214.9
+   },
+   "carga": {
+    "t": 13.9,
+    "mass_kg": 0.218,
+    "offset_m": [
+     -0.014,
+     0.017,
+     0.059
+    ],
+    "suelta_en": 22.8
+   },
+   "actitud": {
+    "inclinacion_max_deg": 15.3,
+    "escalon_min_s": 0.3,
+    "escalon_max_s": 1.12,
+    "rumbo_cada_s": 5.41,
+    "altura_min_m": 1.5,
+    "altura_max_m": 4.0,
+    "altura_cada_s": 4.45,
+    "rumbo_inicial_deg": -5.7,
+    "desde_el_suelo": false
+   },
+   "efecto_suelo": true,
+   "particion": "validacion",
+   "referencia": null,
+   "filas": 4000,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 3.9,
+   "archivo": "vuelos/vuelo_070_actitud_libre.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1000.0,
+     2000.0
+    ],
+    "inclinacion_max_deg": 25.6,
+    "velocidad_max_m_s": 4.55,
+    "p_q_r_max_rad_s": 4.98,
+    "altura_m": [
+     1.58,
+     3.9
+    ],
+    "viento_max_m_s": 3.78
+   }
+  },
+  {
+   "id": 71,
+   "tipo": "actitud_libre",
+   "semilla": 1744316097,
+   "controlador": "actitud",
+   "trayectoria": null,
+   "duracion_s": 40.0,
+   "excitacion": 0.034,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": null,
+   "actitud": {
+    "inclinacion_max_deg": 16.2,
+    "escalon_min_s": 0.3,
+    "escalon_max_s": 1.38,
+    "rumbo_cada_s": 4.4,
+    "altura_min_m": 1.5,
+    "altura_max_m": 4.0,
+    "altura_cada_s": 5.32,
+    "rumbo_inicial_deg": 142.4,
+    "desde_el_suelo": false
+   },
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": null,
+   "filas": 4000,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 3.9,
+   "archivo": "vuelos/vuelo_071_actitud_libre.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1000.0,
+     2000.0
+    ],
+    "inclinacion_max_deg": 25.6,
+    "velocidad_max_m_s": 7.63,
+    "p_q_r_max_rad_s": 4.95,
+    "altura_m": [
+     2.13,
+     3.72
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 72,
+   "tipo": "actitud_libre",
+   "semilla": 373225870,
+   "controlador": "actitud",
+   "trayectoria": null,
+   "duracion_s": 40.0,
+   "excitacion": 0.037,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": null,
+   "actitud": {
+    "inclinacion_max_deg": 17.8,
+    "escalon_min_s": 0.3,
+    "escalon_max_s": 1.15,
+    "rumbo_cada_s": 4.24,
+    "altura_min_m": 1.5,
+    "altura_max_m": 4.0,
+    "altura_cada_s": 4.05,
+    "rumbo_inicial_deg": -165.6,
+    "desde_el_suelo": false
+   },
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": null,
+   "filas": 4000,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 3.7,
+   "archivo": "vuelos/vuelo_072_actitud_libre.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1000.0,
+     2000.0
+    ],
+    "inclinacion_max_deg": 29.8,
+    "velocidad_max_m_s": 5.81,
+    "p_q_r_max_rad_s": 5.13,
+    "altura_m": [
+     1.79,
+     3.62
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 73,
+   "tipo": "actitud_libre",
+   "semilla": 1056205633,
+   "controlador": "actitud",
+   "trayectoria": null,
+   "duracion_s": 40.0,
+   "excitacion": 0.041,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": null,
+   "actitud": {
+    "inclinacion_max_deg": 12.9,
+    "escalon_min_s": 0.3,
+    "escalon_max_s": 1.46,
+    "rumbo_cada_s": 5.86,
+    "altura_min_m": 1.5,
+    "altura_max_m": 4.0,
+    "altura_cada_s": 4.95,
+    "rumbo_inicial_deg": -89.0,
+    "desde_el_suelo": false
+   },
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": null,
+   "filas": 4000,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 3.8,
+   "archivo": "vuelos/vuelo_073_actitud_libre.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1000.0,
+     2000.0
+    ],
+    "inclinacion_max_deg": 25.9,
+    "velocidad_max_m_s": 5.96,
+    "p_q_r_max_rad_s": 4.63,
+    "altura_m": [
+     2.59,
+     3.97
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 74,
+   "tipo": "actitud_libre",
+   "semilla": 672406029,
+   "controlador": "actitud",
+   "trayectoria": null,
+   "duracion_s": 40.0,
+   "excitacion": 0.025,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": null,
+   "actitud": {
+    "inclinacion_max_deg": 17.2,
+    "escalon_min_s": 0.3,
+    "escalon_max_s": 0.91,
+    "rumbo_cada_s": 4.75,
+    "altura_min_m": 1.5,
+    "altura_max_m": 4.0,
+    "altura_cada_s": 8.0,
+    "rumbo_inicial_deg": -172.7,
+    "desde_el_suelo": false
+   },
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": null,
+   "filas": 4000,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 3.8,
+   "archivo": "vuelos/vuelo_074_actitud_libre.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1000.0,
+     2000.0
+    ],
+    "inclinacion_max_deg": 29.6,
+    "velocidad_max_m_s": 5.52,
+    "p_q_r_max_rad_s": 5.1,
+    "altura_m": [
+     2.06,
+     3.09
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 75,
+   "tipo": "actitud_libre",
+   "semilla": 210715687,
+   "controlador": "actitud",
+   "trayectoria": null,
+   "duracion_s": 40.0,
+   "excitacion": 0.035,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": null,
+   "actitud": {
+    "inclinacion_max_deg": 17.4,
+    "escalon_min_s": 0.3,
+    "escalon_max_s": 0.84,
+    "rumbo_cada_s": 3.61,
+    "altura_min_m": 1.5,
+    "altura_max_m": 4.0,
+    "altura_cada_s": 5.42,
+    "rumbo_inicial_deg": -109.8,
+    "desde_el_suelo": false
+   },
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": null,
+   "filas": 4000,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 3.9,
+   "archivo": "vuelos/vuelo_075_actitud_libre.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1000.0,
+     2000.0
+    ],
+    "inclinacion_max_deg": 33.1,
+    "velocidad_max_m_s": 4.67,
+    "p_q_r_max_rad_s": 5.22,
+    "altura_m": [
+     1.66,
+     3.82
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 76,
+   "tipo": "actitud_libre",
+   "semilla": 33586138,
+   "controlador": "actitud",
+   "trayectoria": null,
+   "duracion_s": 40.0,
+   "excitacion": 0.046,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": null,
+   "actitud": {
+    "inclinacion_max_deg": 20.4,
+    "escalon_min_s": 0.3,
+    "escalon_max_s": 1.33,
+    "rumbo_cada_s": 4.11,
+    "altura_min_m": 1.5,
+    "altura_max_m": 4.0,
+    "altura_cada_s": 7.51,
+    "rumbo_inicial_deg": -154.0,
+    "desde_el_suelo": false
+   },
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": null,
+   "filas": 4000,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 3.8,
+   "archivo": "vuelos/vuelo_076_actitud_libre.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1000.0,
+     2000.0
+    ],
+    "inclinacion_max_deg": 32.0,
+    "velocidad_max_m_s": 7.96,
+    "p_q_r_max_rad_s": 5.2,
+    "altura_m": [
+     1.57,
+     3.82
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 77,
+   "tipo": "actitud_libre",
+   "semilla": 1460111823,
+   "controlador": "actitud",
+   "trayectoria": null,
+   "duracion_s": 40.0,
+   "excitacion": 0.049,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": {
+    "mean_speed": 1.9,
+    "mean_from_deg": 85.7,
+    "turbulence_sigma": 0.9
+   },
+   "carga": null,
+   "actitud": {
+    "inclinacion_max_deg": 10.1,
+    "escalon_min_s": 0.3,
+    "escalon_max_s": 1.2,
+    "rumbo_cada_s": 3.89,
+    "altura_min_m": 1.5,
+    "altura_max_m": 4.0,
+    "altura_cada_s": 4.5,
+    "rumbo_inicial_deg": 158.7,
+    "desde_el_suelo": false
+   },
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": null,
+   "filas": 4000,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 4.3,
+   "archivo": "vuelos/vuelo_077_actitud_libre.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1000.0,
+     2000.0
+    ],
+    "inclinacion_max_deg": 28.3,
+    "velocidad_max_m_s": 5.58,
+    "p_q_r_max_rad_s": 5.08,
+    "altura_m": [
+     1.5,
+     3.76
+    ],
+    "viento_max_m_s": 3.54
+   }
+  },
+  {
+   "id": 78,
+   "tipo": "actitud_libre",
+   "semilla": 1583004814,
+   "controlador": "actitud",
+   "trayectoria": null,
+   "duracion_s": 40.0,
+   "excitacion": 0.027,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": {
+    "mean_speed": 0.63,
+    "mean_from_deg": 34.1,
+    "turbulence_sigma": 0.62,
+    "gust_amplitude": 2.12,
+    "gust_start": 24.8,
+    "gust_duration": 2.39,
+    "gust_from_deg": 202.8
+   },
+   "carga": null,
+   "actitud": {
+    "inclinacion_max_deg": 16.0,
+    "escalon_min_s": 0.3,
+    "escalon_max_s": 1.54,
+    "rumbo_cada_s": 3.82,
+    "altura_min_m": 1.5,
+    "altura_max_m": 4.0,
+    "altura_cada_s": 4.23,
+    "rumbo_inicial_deg": -141.5,
+    "desde_el_suelo": false
+   },
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": null,
+   "filas": 4000,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 4.1,
+   "archivo": "vuelos/vuelo_078_actitud_libre.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1000.0,
+     2000.0
+    ],
+    "inclinacion_max_deg": 23.4,
+    "velocidad_max_m_s": 7.14,
+    "p_q_r_max_rad_s": 3.09,
+    "altura_m": [
+     1.79,
+     3.78
+    ],
+    "viento_max_m_s": 2.6
+   }
+  },
+  {
+   "id": 79,
+   "tipo": "actitud_libre",
+   "semilla": 1066193915,
+   "controlador": "actitud",
+   "trayectoria": null,
+   "duracion_s": 40.0,
+   "excitacion": 0.041,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": {
+    "mean_speed": 0.89,
+    "mean_from_deg": 130.8,
+    "turbulence_sigma": 0.86,
+    "gust_amplitude": 3.14,
+    "gust_start": 8.9,
+    "gust_duration": 2.45,
+    "gust_from_deg": 94.1
+   },
+   "carga": null,
+   "actitud": {
+    "inclinacion_max_deg": 21.7,
+    "escalon_min_s": 0.3,
+    "escalon_max_s": 1.18,
+    "rumbo_cada_s": 5.5,
+    "altura_min_m": 1.5,
+    "altura_max_m": 4.0,
+    "altura_cada_s": 7.48,
+    "rumbo_inicial_deg": -82.8,
+    "desde_el_suelo": false
+   },
+   "efecto_suelo": true,
+   "particion": "prueba",
+   "referencia": null,
+   "filas": 4000,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 3.9,
+   "archivo": "vuelos/vuelo_079_actitud_libre.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1000.0,
+     2000.0
+    ],
+    "inclinacion_max_deg": 27.6,
+    "velocidad_max_m_s": 5.41,
+    "p_q_r_max_rad_s": 4.5,
+    "altura_m": [
+     1.61,
+     3.46
+    ],
+    "viento_max_m_s": 2.17
+   }
+  },
+  {
+   "id": 80,
+   "tipo": "actitud_libre",
+   "semilla": 501992391,
+   "controlador": "actitud",
+   "trayectoria": null,
+   "duracion_s": 40.0,
+   "excitacion": 0.045,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": null,
+   "actitud": {
+    "inclinacion_max_deg": 24.6,
+    "escalon_min_s": 0.3,
+    "escalon_max_s": 1.28,
+    "rumbo_cada_s": 4.03,
+    "altura_min_m": 1.5,
+    "altura_max_m": 4.0,
+    "altura_cada_s": 4.5,
+    "rumbo_inicial_deg": 14.8,
+    "desde_el_suelo": false
+   },
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": null,
+   "filas": 4000,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 3.7,
+   "archivo": "vuelos/vuelo_080_actitud_libre.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1000.0,
+     2000.0
+    ],
+    "inclinacion_max_deg": 31.9,
+    "velocidad_max_m_s": 8.41,
+    "p_q_r_max_rad_s": 5.26,
+    "altura_m": [
+     1.81,
+     3.96
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 81,
+   "tipo": "actitud_libre",
+   "semilla": 1038351565,
+   "controlador": "actitud",
+   "trayectoria": null,
+   "duracion_s": 40.0,
+   "excitacion": 0.028,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": null,
+   "actitud": {
+    "inclinacion_max_deg": 13.9,
+    "escalon_min_s": 0.3,
+    "escalon_max_s": 0.85,
+    "rumbo_cada_s": 3.51,
+    "altura_min_m": 1.5,
+    "altura_max_m": 4.0,
+    "altura_cada_s": 5.35,
+    "rumbo_inicial_deg": 149.7,
+    "desde_el_suelo": false
+   },
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": null,
+   "filas": 4000,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 3.8,
+   "archivo": "vuelos/vuelo_081_actitud_libre.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1000.0,
+     2000.0
+    ],
+    "inclinacion_max_deg": 30.3,
+    "velocidad_max_m_s": 4.88,
+    "p_q_r_max_rad_s": 5.0,
+    "altura_m": [
+     1.8,
+     3.25
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 82,
+   "tipo": "actitud_libre",
+   "semilla": 1465391749,
+   "controlador": "actitud",
+   "trayectoria": null,
+   "duracion_s": 40.0,
+   "excitacion": 0.041,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": null,
+   "actitud": {
+    "inclinacion_max_deg": 15.3,
+    "escalon_min_s": 0.3,
+    "escalon_max_s": 1.15,
+    "rumbo_cada_s": 5.48,
+    "altura_min_m": 1.5,
+    "altura_max_m": 4.0,
+    "altura_cada_s": 4.03,
+    "rumbo_inicial_deg": -135.8,
+    "desde_el_suelo": false
+   },
+   "efecto_suelo": true,
+   "particion": "prueba",
+   "referencia": null,
+   "filas": 4000,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 3.7,
+   "archivo": "vuelos/vuelo_082_actitud_libre.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1000.0,
+     2000.0
+    ],
+    "inclinacion_max_deg": 27.4,
+    "velocidad_max_m_s": 7.08,
+    "p_q_r_max_rad_s": 4.92,
+    "altura_m": [
+     1.68,
+     3.49
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 83,
+   "tipo": "actitud_libre",
+   "semilla": 644762070,
+   "controlador": "actitud",
+   "trayectoria": null,
+   "duracion_s": 40.0,
+   "excitacion": 0.049,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": {
+    "mean_speed": 2.69,
+    "mean_from_deg": 136.4,
+    "turbulence_sigma": 0.68,
+    "gust_amplitude": 1.83,
+    "gust_start": 26.4,
+    "gust_duration": 2.58,
+    "gust_from_deg": 356.2
+   },
+   "carga": null,
+   "actitud": {
+    "inclinacion_max_deg": 10.7,
+    "escalon_min_s": 0.3,
+    "escalon_max_s": 1.48,
+    "rumbo_cada_s": 3.61,
+    "altura_min_m": 1.5,
+    "altura_max_m": 4.0,
+    "altura_cada_s": 7.0,
+    "rumbo_inicial_deg": -147.9,
+    "desde_el_suelo": false
+   },
+   "efecto_suelo": true,
+   "particion": "validacion",
+   "referencia": null,
+   "filas": 4000,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 4.1,
+   "archivo": "vuelos/vuelo_083_actitud_libre.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1000.0,
+     2000.0
+    ],
+    "inclinacion_max_deg": 28.0,
+    "velocidad_max_m_s": 7.32,
+    "p_q_r_max_rad_s": 5.1,
+    "altura_m": [
+     1.49,
+     3.78
+    ],
+    "viento_max_m_s": 4.48
+   }
+  },
+  {
+   "id": 84,
+   "tipo": "actitud_libre",
+   "semilla": 1163975283,
+   "controlador": "actitud",
+   "trayectoria": null,
+   "duracion_s": 40.0,
+   "excitacion": 0.021,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": null,
+   "actitud": {
+    "inclinacion_max_deg": 12.5,
+    "escalon_min_s": 0.3,
+    "escalon_max_s": 1.36,
+    "rumbo_cada_s": 4.98,
+    "altura_min_m": 1.5,
+    "altura_max_m": 4.0,
+    "altura_cada_s": 5.11,
+    "rumbo_inicial_deg": 31.4,
+    "desde_el_suelo": false
+   },
+   "efecto_suelo": true,
+   "particion": "prueba",
+   "referencia": null,
+   "filas": 4000,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 3.8,
+   "archivo": "vuelos/vuelo_084_actitud_libre.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1000.0,
+     2000.0
+    ],
+    "inclinacion_max_deg": 16.4,
+    "velocidad_max_m_s": 5.99,
+    "p_q_r_max_rad_s": 2.73,
+    "altura_m": [
+     1.62,
+     3.93
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 85,
+   "tipo": "actitud_libre",
+   "semilla": 1622554000,
+   "controlador": "actitud",
+   "trayectoria": null,
+   "duracion_s": 40.0,
+   "excitacion": 0.048,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": null,
+   "actitud": {
+    "inclinacion_max_deg": 18.2,
+    "escalon_min_s": 0.3,
+    "escalon_max_s": 1.6,
+    "rumbo_cada_s": 4.82,
+    "altura_min_m": 1.5,
+    "altura_max_m": 4.0,
+    "altura_cada_s": 6.95,
+    "rumbo_inicial_deg": 72.6,
+    "desde_el_suelo": false
+   },
+   "efecto_suelo": true,
+   "particion": "validacion",
+   "referencia": null,
+   "filas": 4000,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 3.9,
+   "archivo": "vuelos/vuelo_085_actitud_libre.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1000.0,
+     2000.0
+    ],
+    "inclinacion_max_deg": 26.9,
+    "velocidad_max_m_s": 6.42,
+    "p_q_r_max_rad_s": 4.91,
+    "altura_m": [
+     1.53,
+     3.81
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 86,
+   "tipo": "actitud_libre",
+   "semilla": 619905400,
+   "controlador": "actitud",
+   "trayectoria": null,
+   "duracion_s": 40.0,
+   "excitacion": 0.041,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": null,
+   "actitud": {
+    "inclinacion_max_deg": 11.0,
+    "escalon_min_s": 0.3,
+    "escalon_max_s": 1.02,
+    "rumbo_cada_s": 5.71,
+    "altura_min_m": 1.5,
+    "altura_max_m": 4.0,
+    "altura_cada_s": 6.65,
+    "rumbo_inicial_deg": -24.3,
+    "desde_el_suelo": false
+   },
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": null,
+   "filas": 4000,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 3.9,
+   "archivo": "vuelos/vuelo_086_actitud_libre.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1000.0,
+     2000.0
+    ],
+    "inclinacion_max_deg": 16.2,
+    "velocidad_max_m_s": 4.01,
+    "p_q_r_max_rad_s": 3.2,
+    "altura_m": [
+     1.46,
+     3.86
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 87,
+   "tipo": "despegue_aterrizaje",
+   "semilla": 452526981,
+   "controlador": "actitud",
+   "trayectoria": null,
+   "duracion_s": 37.9,
+   "excitacion": 0.024,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": null,
+   "actitud": {
+    "inclinacion_max_deg": 9.2,
+    "escalon_min_s": 0.4,
+    "escalon_max_s": 1.5,
+    "rumbo_cada_s": 8.0,
+    "rumbo_inicial_deg": -85.7,
+    "desde_el_suelo": true,
+    "altura_vuelo_m": 2.88,
+    "subida_s": 2.95,
+    "vuelo_s": 24.6,
+    "bajada_m_s": 0.59
+   },
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": null,
+   "filas": 3790,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 3.8,
+   "archivo": "vuelos/vuelo_087_despegue_aterrizaje.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1000.0,
+     1921.8
+    ],
+    "inclinacion_max_deg": 11.2,
+    "velocidad_max_m_s": 3.03,
+    "p_q_r_max_rad_s": 2.21,
+    "altura_m": [
+     -0.0,
+     2.91
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 88,
+   "tipo": "despegue_aterrizaje",
+   "semilla": 506394228,
+   "controlador": "actitud",
+   "trayectoria": null,
+   "duracion_s": 32.8,
+   "excitacion": 0.024,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": null,
+   "actitud": {
+    "inclinacion_max_deg": 10.0,
+    "escalon_min_s": 0.4,
+    "escalon_max_s": 1.5,
+    "rumbo_cada_s": 8.0,
+    "rumbo_inicial_deg": -171.1,
+    "desde_el_suelo": true,
+    "altura_vuelo_m": 2.64,
+    "subida_s": 2.86,
+    "vuelo_s": 17.5,
+    "bajada_m_s": 0.38
+   },
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": null,
+   "filas": 3280,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 3.3,
+   "archivo": "vuelos/vuelo_088_despegue_aterrizaje.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1000.0,
+     1997.8
+    ],
+    "inclinacion_max_deg": 20.2,
+    "velocidad_max_m_s": 3.67,
+    "p_q_r_max_rad_s": 5.09,
+    "altura_m": [
+     -0.0,
+     2.69
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 89,
+   "tipo": "despegue_aterrizaje",
+   "semilla": 2021145881,
+   "controlador": "actitud",
+   "trayectoria": null,
+   "duracion_s": 34.4,
+   "excitacion": 0.033,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": null,
+   "actitud": {
+    "inclinacion_max_deg": 7.2,
+    "escalon_min_s": 0.4,
+    "escalon_max_s": 1.5,
+    "rumbo_cada_s": 8.0,
+    "rumbo_inicial_deg": 36.1,
+    "desde_el_suelo": true,
+    "altura_vuelo_m": 1.76,
+    "subida_s": 2.03,
+    "vuelo_s": 21.4,
+    "bajada_m_s": 0.32
+   },
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": null,
+   "filas": 3440,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 3.4,
+   "archivo": "vuelos/vuelo_089_despegue_aterrizaje.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1000.0,
+     1905.9
+    ],
+    "inclinacion_max_deg": 9.1,
+    "velocidad_max_m_s": 3.27,
+    "p_q_r_max_rad_s": 2.21,
+    "altura_m": [
+     -0.0,
+     1.79
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 90,
+   "tipo": "despegue_aterrizaje",
+   "semilla": 284690662,
+   "controlador": "actitud",
+   "trayectoria": null,
+   "duracion_s": 36.4,
+   "excitacion": 0.035,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": null,
+   "actitud": {
+    "inclinacion_max_deg": 5.9,
+    "escalon_min_s": 0.4,
+    "escalon_max_s": 1.5,
+    "rumbo_cada_s": 8.0,
+    "rumbo_inicial_deg": 87.0,
+    "desde_el_suelo": true,
+    "altura_vuelo_m": 1.99,
+    "subida_s": 3.04,
+    "vuelo_s": 22.6,
+    "bajada_m_s": 0.38
+   },
+   "efecto_suelo": true,
+   "particion": "validacion",
+   "referencia": null,
+   "filas": 3640,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 3.6,
+   "archivo": "vuelos/vuelo_090_despegue_aterrizaje.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1000.0,
+     1888.0
+    ],
+    "inclinacion_max_deg": 8.4,
+    "velocidad_max_m_s": 2.22,
+    "p_q_r_max_rad_s": 2.21,
+    "altura_m": [
+     -0.0,
+     1.99
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 91,
+   "tipo": "despegue_aterrizaje",
+   "semilla": 2104797820,
+   "controlador": "actitud",
+   "trayectoria": null,
+   "duracion_s": 33.9,
+   "excitacion": 0.036,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": null,
+   "actitud": {
+    "inclinacion_max_deg": 6.7,
+    "escalon_min_s": 0.4,
+    "escalon_max_s": 1.5,
+    "rumbo_cada_s": 8.0,
+    "rumbo_inicial_deg": -128.7,
+    "desde_el_suelo": true,
+    "altura_vuelo_m": 2.31,
+    "subida_s": 2.88,
+    "vuelo_s": 20.7,
+    "bajada_m_s": 0.48
+   },
+   "efecto_suelo": true,
+   "particion": "validacion",
+   "referencia": null,
+   "filas": 3390,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 3.3,
+   "archivo": "vuelos/vuelo_091_despegue_aterrizaje.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1000.0,
+     1938.0
+    ],
+    "inclinacion_max_deg": 11.9,
+    "velocidad_max_m_s": 3.12,
+    "p_q_r_max_rad_s": 2.48,
+    "altura_m": [
+     -0.0,
+     2.37
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 92,
+   "tipo": "despegue_aterrizaje",
+   "semilla": 735745319,
+   "controlador": "actitud",
+   "trayectoria": null,
+   "duracion_s": 35.5,
+   "excitacion": 0.035,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": null,
+   "actitud": {
+    "inclinacion_max_deg": 9.1,
+    "escalon_min_s": 0.4,
+    "escalon_max_s": 1.5,
+    "rumbo_cada_s": 8.0,
+    "rumbo_inicial_deg": 82.9,
+    "desde_el_suelo": true,
+    "altura_vuelo_m": 2.42,
+    "subida_s": 3.34,
+    "vuelo_s": 21.8,
+    "bajada_m_s": 0.5
+   },
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": null,
+   "filas": 3550,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 3.4,
+   "archivo": "vuelos/vuelo_092_despegue_aterrizaje.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1000.0,
+     1940.2
+    ],
+    "inclinacion_max_deg": 11.5,
+    "velocidad_max_m_s": 4.11,
+    "p_q_r_max_rad_s": 2.21,
+    "altura_m": [
+     -0.0,
+     2.46
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 93,
+   "tipo": "despegue_aterrizaje",
+   "semilla": 1355641125,
+   "controlador": "actitud",
+   "trayectoria": null,
+   "duracion_s": 39.0,
+   "excitacion": 0.024,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": {
+    "mean_speed": 0.97,
+    "mean_from_deg": 228.0,
+    "turbulence_sigma": 0.46
+   },
+   "carga": null,
+   "actitud": {
+    "inclinacion_max_deg": 4.6,
+    "escalon_min_s": 0.4,
+    "escalon_max_s": 1.5,
+    "rumbo_cada_s": 8.0,
+    "rumbo_inicial_deg": 64.9,
+    "desde_el_suelo": true,
+    "altura_vuelo_m": 2.57,
+    "subida_s": 3.06,
+    "vuelo_s": 22.1,
+    "bajada_m_s": 0.31
+   },
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": null,
+   "filas": 3900,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 4.0,
+   "archivo": "vuelos/vuelo_093_despegue_aterrizaje.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1000.0,
+     1872.2
+    ],
+    "inclinacion_max_deg": 6.7,
+    "velocidad_max_m_s": 1.95,
+    "p_q_r_max_rad_s": 2.21,
+    "altura_m": [
+     -0.0,
+     2.6
+    ],
+    "viento_max_m_s": 1.51
+   }
+  },
+  {
+   "id": 94,
+   "tipo": "despegue_aterrizaje",
+   "semilla": 75393068,
+   "controlador": "actitud",
+   "trayectoria": null,
+   "duracion_s": 34.8,
+   "excitacion": 0.037,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": {
+    "mean_speed": 2.95,
+    "mean_from_deg": 127.1,
+    "turbulence_sigma": 1.19,
+    "gust_amplitude": 2.77,
+    "gust_start": 10.4,
+    "gust_duration": 1.5,
+    "gust_from_deg": 9.7
+   },
+   "carga": null,
+   "actitud": {
+    "inclinacion_max_deg": 8.9,
+    "escalon_min_s": 0.4,
+    "escalon_max_s": 1.5,
+    "rumbo_cada_s": 8.0,
+    "rumbo_inicial_deg": -33.2,
+    "desde_el_suelo": true,
+    "altura_vuelo_m": 2.32,
+    "subida_s": 2.52,
+    "vuelo_s": 21.0,
+    "bajada_m_s": 0.4
+   },
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": null,
+   "filas": 3480,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 3.4,
+   "archivo": "vuelos/vuelo_094_despegue_aterrizaje.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1000.0,
+     1971.6
+    ],
+    "inclinacion_max_deg": 14.8,
+    "velocidad_max_m_s": 6.13,
+    "p_q_r_max_rad_s": 3.06,
+    "altura_m": [
+     -0.0,
+     2.39
+    ],
+    "viento_max_m_s": 6.31
+   }
+  },
+  {
+   "id": 95,
+   "tipo": "despegue_aterrizaje",
+   "semilla": 1674456805,
+   "controlador": "actitud",
+   "trayectoria": null,
+   "duracion_s": 29.9,
+   "excitacion": 0.034,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": null,
+   "actitud": {
+    "inclinacion_max_deg": 7.1,
+    "escalon_min_s": 0.4,
+    "escalon_max_s": 1.5,
+    "rumbo_cada_s": 8.0,
+    "rumbo_inicial_deg": 58.2,
+    "desde_el_suelo": true,
+    "altura_vuelo_m": 1.31,
+    "subida_s": 2.41,
+    "vuelo_s": 19.4,
+    "bajada_m_s": 0.5
+   },
+   "efecto_suelo": true,
+   "particion": "prueba",
+   "referencia": null,
+   "filas": 2990,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 3.0,
+   "archivo": "vuelos/vuelo_095_despegue_aterrizaje.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1000.0,
+     1886.5
+    ],
+    "inclinacion_max_deg": 9.8,
+    "velocidad_max_m_s": 2.79,
+    "p_q_r_max_rad_s": 2.22,
+    "altura_m": [
+     -0.0,
+     1.34
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 96,
+   "tipo": "despegue_aterrizaje",
+   "semilla": 797254605,
+   "controlador": "actitud",
+   "trayectoria": null,
+   "duracion_s": 29.5,
+   "excitacion": 0.022,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": {
+    "mean_speed": 3.62,
+    "mean_from_deg": 296.3,
+    "turbulence_sigma": 0.55,
+    "gust_amplitude": 1.77,
+    "gust_start": 20.9,
+    "gust_duration": 1.5,
+    "gust_from_deg": 37.8
+   },
+   "carga": null,
+   "actitud": {
+    "inclinacion_max_deg": 8.2,
+    "escalon_min_s": 0.4,
+    "escalon_max_s": 1.5,
+    "rumbo_cada_s": 8.0,
+    "rumbo_inicial_deg": 35.0,
+    "desde_el_suelo": true,
+    "altura_vuelo_m": 1.91,
+    "subida_s": 2.23,
+    "vuelo_s": 17.1,
+    "bajada_m_s": 0.41
+   },
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": null,
+   "filas": 2950,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 2.9,
+   "archivo": "vuelos/vuelo_096_despegue_aterrizaje.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1000.0,
+     1876.4
+    ],
+    "inclinacion_max_deg": 9.0,
+    "velocidad_max_m_s": 3.51,
+    "p_q_r_max_rad_s": 2.2,
+    "altura_m": [
+     -0.0,
+     1.93
+    ],
+    "viento_max_m_s": 5.68
+   }
+  },
+  {
+   "id": 97,
+   "tipo": "despegue_aterrizaje",
+   "semilla": 705755253,
+   "controlador": "actitud",
+   "trayectoria": null,
+   "duracion_s": 31.7,
+   "excitacion": 0.023,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": null,
+   "carga": null,
+   "actitud": {
+    "inclinacion_max_deg": 8.7,
+    "escalon_min_s": 0.4,
+    "escalon_max_s": 1.5,
+    "rumbo_cada_s": 8.0,
+    "rumbo_inicial_deg": 39.0,
+    "desde_el_suelo": true,
+    "altura_vuelo_m": 2.11,
+    "subida_s": 2.97,
+    "vuelo_s": 18.4,
+    "bajada_m_s": 0.44
+   },
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": null,
+   "filas": 3170,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 3.3,
+   "archivo": "vuelos/vuelo_097_despegue_aterrizaje.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1000.0,
+     2000.0
+    ],
+    "inclinacion_max_deg": 20.8,
+    "velocidad_max_m_s": 2.84,
+    "p_q_r_max_rad_s": 4.91,
+    "altura_m": [
+     -0.0,
+     2.26
+    ],
+    "viento_max_m_s": 0.0
+   }
+  },
+  {
+   "id": 98,
+   "tipo": "despegue_aterrizaje",
+   "semilla": 1840882880,
+   "controlador": "actitud",
+   "trayectoria": null,
+   "duracion_s": 31.5,
+   "excitacion": 0.036,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": {
+    "mean_speed": 0.93,
+    "mean_from_deg": 102.1,
+    "turbulence_sigma": 0.85,
+    "gust_amplitude": 3.42,
+    "gust_start": 11.1,
+    "gust_duration": 2.4,
+    "gust_from_deg": 152.7
+   },
+   "carga": null,
+   "actitud": {
+    "inclinacion_max_deg": 7.0,
+    "escalon_min_s": 0.4,
+    "escalon_max_s": 1.5,
+    "rumbo_cada_s": 8.0,
+    "rumbo_inicial_deg": 69.1,
+    "desde_el_suelo": true,
+    "altura_vuelo_m": 1.94,
+    "subida_s": 3.79,
+    "vuelo_s": 16.1,
+    "bajada_m_s": 0.32
+   },
+   "efecto_suelo": true,
+   "particion": "prueba",
+   "referencia": null,
+   "filas": 3150,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 3.2,
+   "archivo": "vuelos/vuelo_098_despegue_aterrizaje.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1000.0,
+     2000.0
+    ],
+    "inclinacion_max_deg": 21.0,
+    "velocidad_max_m_s": 3.54,
+    "p_q_r_max_rad_s": 5.05,
+    "altura_m": [
+     -0.0,
+     2.09
+    ],
+    "viento_max_m_s": 3.91
+   }
+  },
+  {
+   "id": 99,
+   "tipo": "despegue_aterrizaje",
+   "semilla": 1391167963,
+   "controlador": "actitud",
+   "trayectoria": null,
+   "duracion_s": 31.9,
+   "excitacion": 0.025,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": {
+    "mean_speed": 2.51,
+    "mean_from_deg": 171.7,
+    "turbulence_sigma": 0.5,
+    "gust_amplitude": 3.68,
+    "gust_start": 22.3,
+    "gust_duration": 2.29,
+    "gust_from_deg": 91.6
+   },
+   "carga": null,
+   "actitud": {
+    "inclinacion_max_deg": 9.1,
+    "escalon_min_s": 0.4,
+    "escalon_max_s": 1.5,
+    "rumbo_cada_s": 8.0,
+    "rumbo_inicial_deg": 71.7,
+    "desde_el_suelo": true,
+    "altura_vuelo_m": 2.6,
+    "subida_s": 3.37,
+    "vuelo_s": 15.8,
+    "bajada_m_s": 0.36
+   },
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": null,
+   "filas": 3190,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 3.1,
+   "archivo": "vuelos/vuelo_099_despegue_aterrizaje.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1000.0,
+     1998.4
+    ],
+    "inclinacion_max_deg": 17.2,
+    "velocidad_max_m_s": 4.75,
+    "p_q_r_max_rad_s": 4.11,
+    "altura_m": [
+     -0.0,
+     2.62
+    ],
+    "viento_max_m_s": 5.11
+   }
+  },
+  {
+   "id": 100,
+   "tipo": "despegue_aterrizaje",
+   "semilla": 1896934976,
+   "controlador": "actitud",
+   "trayectoria": null,
+   "duracion_s": 35.0,
+   "excitacion": 0.04,
+   "excitacion_min_s": 0.02,
+   "excitacion_max_s": 0.3,
+   "viento": {
+    "mean_speed": 0.66,
+    "mean_from_deg": 181.2,
+    "turbulence_sigma": 0.31,
+    "gust_amplitude": 1.85,
+    "gust_start": 19.5,
+    "gust_duration": 2.62,
+    "gust_from_deg": 130.8
+   },
+   "carga": null,
+   "actitud": {
+    "inclinacion_max_deg": 9.3,
+    "escalon_min_s": 0.4,
+    "escalon_max_s": 1.5,
+    "rumbo_cada_s": 8.0,
+    "rumbo_inicial_deg": 35.7,
+    "desde_el_suelo": true,
+    "altura_vuelo_m": 1.19,
+    "subida_s": 2.59,
+    "vuelo_s": 24.8,
+    "bajada_m_s": 0.56
+   },
+   "efecto_suelo": true,
+   "particion": "entrenamiento",
+   "referencia": null,
+   "filas": 3500,
+   "dt_s": 0.01,
+   "abortado": "",
+   "segundos_de_computo": 3.4,
+   "archivo": "vuelos/vuelo_100_despegue_aterrizaje.csv",
+   "estadisticas": {
+    "pwm_us": [
+     1000.0,
+     1996.0
+    ],
+    "inclinacion_max_deg": 15.4,
+    "velocidad_max_m_s": 5.06,
+    "p_q_r_max_rad_s": 4.12,
+    "altura_m": [
+     -0.0,
+     1.21
+    ],
+    "viento_max_m_s": 2.42
+   }
+  }
+ ],
+ "tiempo_de_computo_s": 259.6
+}
