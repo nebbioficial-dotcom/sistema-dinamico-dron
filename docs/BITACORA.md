@@ -159,6 +159,25 @@ Modelo: 6851 parámetros (26.8 KB en float32), ~13 376 FLOPs por pasada.
 - [AVANCE.md](AVANCE.md) ahora sigue los 5 objetivos específicos de la propuesta oficial e
   incluye las diferencias entre propuesta e implementación.
 
+---
+
+## 2026-11-23 — Batería de experimentos del objetivo 4 (34 entrenamientos)
+
+- Scripts nuevos: `experimentos.py` (define y ejecuta los trabajos; se puede repartir en varios
+  procesos con `--worker/--workers` y se reanuda si se corta) y `resumen_experimentos.py` (genera
+  [EXPERIMENTOS.md](EXPERIMENTOS.md)). Resultados por trabajo en `resultados/experimentos/*.json`.
+- Grupos: 10 de semillas (MLP y PINN × 5), 6 de γ (0.01 y 1.0 × 3 semillas) y 18 de eficiencia de
+  datos (10, 25 y 50 % de los vuelos × MLP/PINN × 3 semillas). Robustez evaluada en todos: vuelos
+  con/sin viento y ruido de 0.5° y 2° en los ángulos.
+- Ejecución: 4 procesos en paralelo en la RTX 2060 SUPER, 16:13–17:05 aprox. (137 min de
+  entrenamiento sumados).
+- **Resultado:** con la entrada de la propuesta (ángulos + PWM), la PINN no supera a la MLP en
+  precisión, eficiencia de datos ni robustez. La MLP es mejor por ~0.01 rad/s en one-step y la
+  diferencia es consistente entre semillas. γ más pequeño es mejor.
+- **Causa:** la red no recibe ω_k, así que no puede cumplir la ecuación de Newton-Euler
+  (ω_{k+1} ≈ ω_k + Δt·f); el término físico pide algo inalcanzable. Detalle en EXPERIMENTOS.md,
+  sección 5.
+
 ### Ideas para la siguiente iteración (no aplicadas)
 
 - Añadir `p, q, r` en k a la entrada, o predecir el incremento `omega_{k+1} − omega_k`, como

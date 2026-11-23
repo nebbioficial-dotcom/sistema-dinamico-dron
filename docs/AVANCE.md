@@ -16,7 +16,7 @@ Leyenda: ✅ hecho y verificado · 🟡 hecho con diferencias o parcial · ⬜ p
 | 1 | Caracterizar y estructurar el conjunto de datos (410 622 registros, 100 vuelos, 100 Hz) | ✅ |
 | 2 | Diseñar e implementar el Modelo 1 (MLP de caja negra) | ✅ |
 | 3 | Diseñar e implementar el Modelo 2 (PINN híbrida con residuo de Newton-Euler) | ✅ (con término giroscópico, ver diferencias) |
-| 4 | Evaluar y comparar con one-step y rollout a 20, 50 y 100 pasos (RMSE) | 🟡 primera comparación hecha con una semilla |
+| 4 | Evaluar y comparar con one-step y rollout a 20, 50 y 100 pasos (RMSE) | ✅ 34 entrenamientos: semillas, γ, eficiencia de datos y robustez ([EXPERIMENTOS.md](EXPERIMENTOS.md)) |
 | 5 | Viabilidad en STM32H723VGT6 y ESP32-S3 a 500–1000 Hz | ⬜ solo el cálculo de tamaño y operaciones |
 
 ---
@@ -52,9 +52,11 @@ Leyenda: ✅ hecho y verificado · 🟡 hecho con diferencias o parcial · ⬜ p
 | ✅ | (1) Evaluación one-step ahead | `resultados/metricas.json` |
 | ✅ | (2) Rollout a 20 / 50 / 100 pasos (0.2 / 0.5 / 1.0 s) | 324 inicios en los 16 vuelos de prueba |
 | ✅ | RMSE por velocidad angular, ec. (8) | Por componente p, q, r |
-| 🟡 | **Pregunta de investigación**, parte de **precisión**: ¿la PINN supera a la MLP? | Respuesta preliminar con **una sola semilla**: **no** con γ = 0.1. Quedan casi iguales (one-step MLP 0.41 / 0.42 / 0.27 frente a PINN 0.42 / 0.43 / 0.27 rad/s); ninguna supera a la persistencia a un paso |
-| ⬜ | Pregunta de investigación, parte de **eficiencia de datos** (Tabla I: «alta eficiencia con datasets reducidos») | Sin hacer: hay que entrenar ambas redes con subconjuntos de vuelos (p. ej. 10, 25, 50 y 100 %) |
-| ⬜ | Pregunta de investigación, parte de **robustez** | Sin hacer: evaluar por separado los vuelos con viento, con carga útil y con sensores ruidosos |
+| ✅ | **Pregunta de investigación**, parte de **precisión** (5 semillas) | **No**: la MLP es mejor por ~0.01 rad/s en one-step (≈ 8 desviaciones estándar) y empata o gana en rollout. Ninguna supera a la persistencia a un paso |
+| ✅ | Peso de la física γ (0.01, 0.1, 1) | Cuanto menor γ, mejor; γ = 0.01 casi iguala a la MLP |
+| ✅ | Parte de **eficiencia de datos** (10, 25, 50, 100 % de los vuelos) | **No**: la PINN es peor en todas las fracciones; la hipótesis de la Tabla I no se confirma con esta entrada |
+| 🟡 | Parte de **robustez** | Viento: ambas se degradan igual (rollout 100: 0.28 → 0.60). Ruido en ángulos: ninguna se ve afectada. **Carga útil: no evaluable** (no hay vuelos de prueba con carga) |
+| ✅ | Causa identificada | Sin ω_k en la entrada, la física de Newton-Euler no es alcanzable por la red; el término físico solo estorba. Ver [EXPERIMENTOS.md](EXPERIMENTOS.md), sección 5 |
 
 ## Objetivo 5 — Hardware embebido (Sec. IV, Tabla II)
 
@@ -91,11 +93,11 @@ Son puntos que conviene **ajustar en el texto de la propuesta** o justificar en 
 
 | | Tarea | Para qué objetivo |
 |---|---|---|
-| ⬜ | Repetir MLP y PINN con varias semillas (p. ej. 5) | 4: saber si las diferencias son significativas |
-| ⬜ | Barrer γ (0.01, 0.1, 1) | 4: γ = 0.1 era un valor inicial sin ajustar |
-| ⬜ | Experimento de eficiencia de datos: entrenar con 10, 25, 50 y 100 % de los vuelos | Pregunta de investigación |
-| ⬜ | Experimento de robustez: métricas por separado en vuelos con viento, con carga y con sensores ruidosos | Pregunta de investigación |
-| ⬜ | Variante con p, q, r en k a la entrada, o prediciendo el incremento | 4: es la limitación principal frente a la persistencia |
+| ✅ | Repetir MLP y PINN con varias semillas | Hecho: 5 semillas |
+| ✅ | Barrer γ (0.01, 0.1, 1) | Hecho |
+| ✅ | Eficiencia de datos (10, 25, 50 y 100 %) | Hecho |
+| 🟡 | Robustez (viento, ruido; carga no evaluable en prueba) | Hecho salvo carga |
+| ⬜ | **Variante con p, q, r en k a la entrada** (10 variables), o prediciendo el incremento | Siguiente paso con más impacto: hace alcanzable la física de la PINN |
 | ⬜ | Variante con `gyro_x/y/z` (con ruido) en lugar de la verdad | 1 y 4: acercarse a lo que dice la propuesta |
 | ⬜ | Revisar el hallazgo de Ω estimada desde el PWM con el motor de primer orden (error 0.195 / 0.193 rad/s²) | 3 y 5: permitiría la física a bordo sin sensor de rpm |
 | ⬜ | Exportar a C (STM32Cube.AI / ESP-DL / TFLite Micro) y medir tiempo y memoria | 5 |

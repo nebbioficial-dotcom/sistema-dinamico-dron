@@ -5,3 +5,4 @@ __pycache__/
 *.pyproj.user
 .venv/
 venv/
+resultados/experimentos/*.log
