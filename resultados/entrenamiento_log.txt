@@ -1,0 +1,141 @@
+=== Modelado dinámico PAE-X450: MLP (caja negra) vs PINN (híbrida) ===
+Dataset: F:\DARIO\REDES NEURONALES SISTEMA DISNAMICO DRON\Datos
+
+Vuelos -> entrenamiento: 68, validación: 16, prueba: 16
+Pares un paso -> entrenamiento: 270573, validación: 68655, prueba: 64897
+
+[MLP] dispositivo: cuda, pares: 270573, gamma=0.0, dropout=0.1, max_epochs=200
+[MLP] época   1  loss_train 0.90993  val_mse_norm 0.70525  (6.1 s) *
+[MLP] época   2  loss_train 0.83158  val_mse_norm 0.67012  (6.2 s) *
+[MLP] época   3  loss_train 0.80751  val_mse_norm 0.65140  (5.9 s) *
+[MLP] época   4  loss_train 0.79416  val_mse_norm 0.64428  (5.8 s) *
+[MLP] época   5  loss_train 0.78370  val_mse_norm 0.63496  (5.7 s) *
+[MLP] época   6  loss_train 0.77451  val_mse_norm 0.63016  (5.8 s) *
+[MLP] época   7  loss_train 0.77009  val_mse_norm 0.62301  (6.0 s) *
+[MLP] época   8  loss_train 0.76571  val_mse_norm 0.62570  (5.8 s)
+[MLP] época   9  loss_train 0.76250  val_mse_norm 0.62749  (5.5 s)
+[MLP] época  10  loss_train 0.75924  val_mse_norm 0.62812  (5.8 s)
+[MLP] época  11  loss_train 0.75553  val_mse_norm 0.62018  (5.5 s) *
+[MLP] época  12  loss_train 0.75282  val_mse_norm 0.62359  (5.9 s)
+[MLP] época  13  loss_train 0.75200  val_mse_norm 0.62109  (5.8 s)
+[MLP] época  14  loss_train 0.74867  val_mse_norm 0.61756  (5.5 s) *
+[MLP] época  15  loss_train 0.74753  val_mse_norm 0.61889  (5.8 s)
+[MLP] época  16  loss_train 0.74549  val_mse_norm 0.62068  (5.6 s)
+[MLP] época  17  loss_train 0.74510  val_mse_norm 0.62040  (5.5 s)
+[MLP] época  18  loss_train 0.74308  val_mse_norm 0.61623  (5.8 s) *
+[MLP] época  19  loss_train 0.74197  val_mse_norm 0.61761  (5.6 s)
+[MLP] época  20  loss_train 0.74046  val_mse_norm 0.61727  (6.0 s)
+[MLP] época  21  loss_train 0.73911  val_mse_norm 0.61659  (5.7 s)
+[MLP] época  22  loss_train 0.74018  val_mse_norm 0.61661  (5.5 s)
+[MLP] época  23  loss_train 0.73735  val_mse_norm 0.62169  (5.8 s)
+[MLP] época  24  loss_train 0.73734  val_mse_norm 0.61248  (5.8 s) *
+[MLP] época  25  loss_train 0.73538  val_mse_norm 0.62279  (5.6 s)
+[MLP] época  26  loss_train 0.73494  val_mse_norm 0.61363  (5.6 s)
+[MLP] época  27  loss_train 0.73430  val_mse_norm 0.61519  (5.9 s)
+[MLP] época  28  loss_train 0.73487  val_mse_norm 0.61706  (5.7 s)
+[MLP] época  29  loss_train 0.73328  val_mse_norm 0.61686  (5.7 s)
+[MLP] época  30  loss_train 0.73011  val_mse_norm 0.61444  (5.6 s)
+[MLP] época  31  loss_train 0.73031  val_mse_norm 0.61260  (5.5 s)
+[MLP] época  32  loss_train 0.73006  val_mse_norm 0.61640  (5.4 s)
+[MLP] época  33  loss_train 0.73230  val_mse_norm 0.61354  (5.5 s)
+[MLP] época  34  loss_train 0.72868  val_mse_norm 0.61143  (5.6 s) *
+[MLP] época  35  loss_train 0.73024  val_mse_norm 0.61464  (5.7 s)
+[MLP] época  36  loss_train 0.72748  val_mse_norm 0.61297  (6.1 s)
+[MLP] época  37  loss_train 0.72678  val_mse_norm 0.61263  (5.8 s)
+[MLP] época  38  loss_train 0.72906  val_mse_norm 0.61101  (5.9 s) *
+[MLP] época  39  loss_train 0.72639  val_mse_norm 0.61552  (6.1 s)
+[MLP] época  40  loss_train 0.72827  val_mse_norm 0.61414  (5.4 s)
+[MLP] época  41  loss_train 0.72624  val_mse_norm 0.61395  (5.3 s)
+[MLP] época  42  loss_train 0.72536  val_mse_norm 0.61342  (5.4 s)
+[MLP] época  43  loss_train 0.72586  val_mse_norm 0.61123  (5.7 s)
+[MLP] época  44  loss_train 0.72547  val_mse_norm 0.61424  (5.6 s)
+[MLP] época  45  loss_train 0.72499  val_mse_norm 0.61575  (5.6 s)
+[MLP] época  46  loss_train 0.72414  val_mse_norm 0.61069  (5.6 s) *
+[MLP] época  47  loss_train 0.72605  val_mse_norm 0.61785  (6.0 s)
+[MLP] época  48  loss_train 0.72326  val_mse_norm 0.62122  (5.8 s)
+[MLP] época  49  loss_train 0.72351  val_mse_norm 0.61504  (5.8 s)
+[MLP] época  50  loss_train 0.72204  val_mse_norm 0.61516  (5.7 s)
+[MLP] época  51  loss_train 0.72226  val_mse_norm 0.61373  (5.7 s)
+[MLP] época  52  loss_train 0.72129  val_mse_norm 0.61382  (5.6 s)
+[MLP] época  53  loss_train 0.72314  val_mse_norm 0.60990  (5.7 s) *
+[MLP] época  54  loss_train 0.72106  val_mse_norm 0.61503  (6.4 s)
+[MLP] época  55  loss_train 0.72324  val_mse_norm 0.61398  (6.1 s)
+[MLP] época  56  loss_train 0.72172  val_mse_norm 0.61769  (6.5 s)
+[MLP] época  57  loss_train 0.72122  val_mse_norm 0.61010  (6.4 s)
+[MLP] época  58  loss_train 0.72116  val_mse_norm 0.60847  (6.0 s) *
+[MLP] época  59  loss_train 0.72147  val_mse_norm 0.60786  (6.0 s) *
+[MLP] época  60  loss_train 0.72342  val_mse_norm 0.61149  (5.9 s)
+[MLP] época  61  loss_train 0.72052  val_mse_norm 0.61588  (6.2 s)
+[MLP] época  62  loss_train 0.72164  val_mse_norm 0.61457  (5.7 s)
+[MLP] época  63  loss_train 0.71882  val_mse_norm 0.61322  (5.9 s)
+[MLP] época  64  loss_train 0.72111  val_mse_norm 0.61213  (5.7 s)
+[MLP] época  65  loss_train 0.72140  val_mse_norm 0.61558  (5.6 s)
+[MLP] época  66  loss_train 0.71902  val_mse_norm 0.61645  (6.9 s)
+[MLP] época  67  loss_train 0.71897  val_mse_norm 0.62024  (5.9 s)
+[MLP] época  68  loss_train 0.71829  val_mse_norm 0.61547  (5.9 s)
+[MLP] época  69  loss_train 0.71940  val_mse_norm 0.61327  (5.9 s)
+[MLP] época  70  loss_train 0.71855  val_mse_norm 0.60941  (5.6 s)
+[MLP] época  71  loss_train 0.71829  val_mse_norm 0.61386  (5.5 s)
+[MLP] época  72  loss_train 0.72029  val_mse_norm 0.61674  (5.5 s)
+[MLP] época  73  loss_train 0.71806  val_mse_norm 0.61183  (5.9 s)
+[MLP] época  74  loss_train 0.71680  val_mse_norm 0.61528  (5.6 s)
+[MLP] early stopping: 15 épocas sin mejorar; mejor val_mse_norm 0.60786
+
+[PINN] dispositivo: cuda, pares: 270573, gamma=0.1, dropout=0.0, max_epochs=200
+[PINN] época   1  loss_train 20.42701  val_mse_norm 0.71299  (9.4 s) *
+[PINN] época   2  loss_train 19.30440  val_mse_norm 0.68273  (9.4 s) *
+[PINN] época   3  loss_train 18.79387  val_mse_norm 0.66169  (9.0 s) *
+[PINN] época   4  loss_train 18.49208  val_mse_norm 0.65559  (9.1 s) *
+[PINN] época   5  loss_train 18.23067  val_mse_norm 0.66104  (9.1 s)
+[PINN] época   6  loss_train 18.00072  val_mse_norm 0.65178  (9.0 s) *
+[PINN] época   7  loss_train 17.79843  val_mse_norm 0.64342  (11.6 s) *
+[PINN] época   8  loss_train 17.58849  val_mse_norm 0.64776  (10.8 s)
+[PINN] época   9  loss_train 17.39431  val_mse_norm 0.64211  (9.1 s) *
+[PINN] época  10  loss_train 17.19699  val_mse_norm 0.64070  (9.4 s) *
+[PINN] época  11  loss_train 16.98486  val_mse_norm 0.65221  (9.1 s)
+[PINN] época  12  loss_train 16.80881  val_mse_norm 0.64375  (9.3 s)
+[PINN] época  13  loss_train 16.62905  val_mse_norm 0.64862  (10.2 s)
+[PINN] época  14  loss_train 16.43740  val_mse_norm 0.64247  (9.3 s)
+[PINN] época  15  loss_train 16.24247  val_mse_norm 0.64791  (9.3 s)
+[PINN] época  16  loss_train 16.10900  val_mse_norm 0.65795  (9.3 s)
+[PINN] época  17  loss_train 15.90027  val_mse_norm 0.65362  (9.8 s)
+[PINN] época  18  loss_train 15.78907  val_mse_norm 0.64871  (10.6 s)
+[PINN] época  19  loss_train 15.62914  val_mse_norm 0.65657  (12.1 s)
+[PINN] época  20  loss_train 15.45531  val_mse_norm 0.65862  (9.7 s)
+[PINN] época  21  loss_train 15.30455  val_mse_norm 0.66314  (9.4 s)
+[PINN] época  22  loss_train 15.18609  val_mse_norm 0.66407  (9.2 s)
+[PINN] época  23  loss_train 15.03260  val_mse_norm 0.66797  (9.0 s)
+[PINN] época  24  loss_train 14.90143  val_mse_norm 0.67622  (9.4 s)
+[PINN] época  25  loss_train 14.78281  val_mse_norm 0.67213  (9.7 s)
+[PINN] early stopping: 15 épocas sin mejorar; mejor val_mse_norm 0.64070
+
+Tiempo total de entrenamiento: 671 s
+
+ONE-STEP AHEAD (prueba), RMSE en rad/s
+  modelo               p         q         r
+  MLP             0.4096    0.4249    0.2693
+  PINN            0.4188    0.4329    0.2742
+  persistencia    0.0734    0.0711    0.0134
+
+RESIDUO FÍSICO (un paso, prueba), RMSE en rad/s^2  [menor = más consistente con Newton-Euler]
+  MLP            40.9922   42.6493   26.9726
+  PINN           41.9112   43.4540   27.4536
+
+MULTI-STEP ROLLOUT (prueba), RMSE en rad/s
+  inicios evaluados: 324 (cada 2 s, sin contacto con el suelo)
+  horizonte  20 pasos (0.2 s)
+    MLP             0.3972    0.4468    0.3195
+    PINN            0.4076    0.4345    0.3335
+    persistencia    0.7262    0.7191    0.2443
+  horizonte  50 pasos (0.5 s)
+    MLP             0.3567    0.4607    0.3049
+    PINN            0.3691    0.4534    0.3143
+    persistencia    0.6839    0.7132    0.4410
+  horizonte 100 pasos (1.0 s)
+    MLP             0.4222    0.5183    0.2182
+    PINN            0.4002    0.5390    0.2320
+    persistencia    0.7787    0.8000    0.3928
+
+Modelo: 6851 parámetros -> 26.8 KB en float32, ~13,376 FLOPs por pasada
+
+Resultados guardados en: F:\DARIO\REDES NEURONALES SISTEMA DISNAMICO DRON\resultados

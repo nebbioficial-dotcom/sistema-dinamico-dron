@@ -57,6 +57,73 @@ Los resultados originales se guardaron en `resultados_originales/` antes de volv
   `F:\conda\envs\sistema-dinamico-dron` (Python 3.11, numpy, PyTorch con CUDA 12.6), solo con
   el canal `conda-forge`.
 
-### Pendiente
+---
 
-- Entrenamiento completo (200 épocas máx.) en GPU y registro de métricas.
+## 2026-11-23 — Primer entrenamiento completo en GPU
+
+Ejecución de `python main.py` (máximo 200 épocas, early stopping con paciencia 15) en la
+RTX 2060 SUPER con el entorno `sistema-dinamico-dron` (PyTorch 2.14.1+cu126). Salida completa
+en `F:\DARIO\entrenamiento_log.txt`; métricas, historia y pesos en `resultados/`.
+
+| Modelo | Épocas | Mejor `val_mse_norm` | Tiempo por época |
+|---|---|---|---|
+| MLP (γ = 0, dropout 0.1) | 74 (parada temprana) | 0.6079 | ~5.5 s |
+| PINN (γ = 0.1, sin dropout) | 25 (parada temprana) | 0.6407 | ~9.5 s |
+
+Tiempo total de entrenamiento: 671 s.
+
+### Resultados en el conjunto de prueba (16 vuelos)
+
+**One-step (RMSE, rad/s)**
+
+| Modelo | p | q | r |
+|---|---|---|---|
+| MLP | 0.4096 | 0.4249 | 0.2693 |
+| PINN | 0.4188 | 0.4329 | 0.2742 |
+| Persistencia | 0.0734 | 0.0711 | 0.0134 |
+
+**Residuo físico (RMSE, rad/s²; menor = más consistente con Newton-Euler)**
+
+| Modelo | p | q | r |
+|---|---|---|---|
+| MLP | 40.99 | 42.65 | 26.97 |
+| PINN | 41.91 | 43.45 | 27.45 |
+
+**Rollout (RMSE en el último paso del horizonte, rad/s; 324 inicios)**
+
+| Horizonte | Modelo | p | q | r |
+|---|---|---|---|---|
+| 20 pasos (0.2 s) | MLP | 0.3972 | 0.4468 | 0.3195 |
+| | PINN | 0.4076 | 0.4345 | 0.3335 |
+| | Persistencia | 0.7262 | 0.7191 | 0.2443 |
+| 50 pasos (0.5 s) | MLP | 0.3567 | 0.4607 | 0.3049 |
+| | PINN | 0.3691 | 0.4534 | 0.3143 |
+| | Persistencia | 0.6839 | 0.7132 | 0.4410 |
+| 100 pasos (1.0 s) | MLP | 0.4222 | 0.5183 | 0.2182 |
+| | PINN | 0.4002 | 0.5390 | 0.2320 |
+| | Persistencia | 0.7787 | 0.8000 | 0.3928 |
+
+Modelo: 6851 parámetros (26.8 KB en float32), ~13 376 FLOPs por pasada.
+
+### Lectura de los resultados
+
+- **One-step:** ninguna red supera a la persistencia (error ~5–20 veces mayor). Es la
+  limitación que ya anticipaba el README: la entrada no incluye la velocidad angular actual,
+  y `omega_{k+1}` se parece mucho a `omega_k`.
+- **Rollout:** en p y q ambas redes tienen menos error que la persistencia (~0.40 frente a
+  ~0.72 rad/s), porque no se quedan congeladas en el valor inicial. En r la persistencia es
+  mejor a 20 pasos.
+- **MLP vs PINN:** quedan muy parecidas. La MLP es algo mejor en one-step y en la mayoría
+  de los horizontes; la PINN gana en q a 20 y 50 pasos y en p a 100 pasos. Con γ = 0.1 la
+  física no mejora el residuo físico (la PINN da incluso un residuo algo mayor), y la PINN
+  paró antes (25 épocas), con peor validación.
+- El residuo físico de ambas (~40 rad/s²) es muy superior al de los datos verdaderos
+  (~0.24 rad/s²): un error de ~0.4 rad/s en `omega_{k+1}`, dividido por dt = 0.01 s, ya da
+  ~40 rad/s². Mientras el error one-step no baje, el término físico no puede hacerse pequeño.
+
+### Ideas para la siguiente iteración (no aplicadas)
+
+- Añadir `p, q, r` en k a la entrada, o predecir el incremento `omega_{k+1} − omega_k`, como
+  recomienda `Datos/LEEME.md`. Es el cambio con más impacto esperado.
+- Barrer γ (por ejemplo 0.01, 0.1, 1) y la paciencia de la PINN.
+- Repetir con varias semillas para saber qué diferencias MLP/PINN son significativas.
