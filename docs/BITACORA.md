@@ -121,6 +121,34 @@ Modelo: 6851 parámetros (26.8 KB en float32), ~13 376 FLOPs por pasada.
   (~0.24 rad/s²): un error de ~0.4 rad/s en `omega_{k+1}`, dividido por dt = 0.01 s, ya da
   ~40 rad/s². Mientras el error one-step no baje, el término físico no puede hacerse pequeño.
 
+### Cambios de organización
+
+- La carpeta del proyecto se renombró de `REDES NEURONALES SISTEMA DISNAMICO DRON` a
+  `REDES NEURONALES SISTEMA DINAMICO DRON` (corrección ortográfica).
+- Se creó [AVANCE.md](AVANCE.md) para seguir el documento IEEE punto por punto.
+
+### Verificaciones adicionales del documento IEEE
+
+- Tabla II, diferencia finita instantánea: 1.266 / 1.245 / 0.149, idéntica al documento.
+- Ec. (8): los momentos calculados desde las rpm reproducen `tau_x/y/z` del dataset con error 0.
+- Ec. (9)–(10): Ω_hover = 557.4 rad/s y u_hover = 0.609.
+- Total de registros: 410 622, como dice el documento.
+- Tabla II, Ω desde el PWM: con el régimen del ESC da 0.907 / 0.991 / 0.043 (el documento dice
+  0.950 / 1.062 / 0.043; no se pudo reproducir exactamente). **Con el modelo de primer orden del
+  motor (ec. 10) el error baja a 0.195 / 0.193 / 0.043**, al nivel de la Ω medida. Queda como
+  hallazgo a revisar.
+
+### Propuesta oficial
+
+- La propuesta oficial es la **segunda entrega** de Darío Francisco Restrepo Gutiérrez. Se pasó a
+  formato de artículo IEEE (dos columnas, resumen, términos índice, ecuaciones numeradas y
+  referencias [n]) en `Propuesta_Modelado_Dinamico_F450_IEEE.docx`, sin cambiar su contenido
+  técnico.
+- Se eliminó `Modelado_Dinamico_PAE-X450_IEEE.pdf`, que era otra versión de la propuesta, para
+  evitar confusiones. Sigue disponible en el historial de git.
+- [AVANCE.md](AVANCE.md) ahora sigue los 5 objetivos específicos de la propuesta oficial e
+  incluye las diferencias entre propuesta e implementación.
+
 ### Ideas para la siguiente iteración (no aplicadas)
 
 - Añadir `p, q, r` en k a la entrada, o predecir el incremento `omega_{k+1} − omega_k`, como
