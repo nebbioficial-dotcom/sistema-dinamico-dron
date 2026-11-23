@@ -1,9 +1,9 @@
 # Avance del proyecto frente a la propuesta
 
-Seguimiento de la propuesta **«Modelado Dinámico de la Actitud de un Cuadricóptero F450 Mediante
-Redes Neuronales Cajas Negras e Informadas por la Física (PINN) para Integración en Control en
-Tiempo Real de 500 Hz a 1000 Hz»** (Darío Francisco Restrepo Gutiérrez, segunda entrega,
-noviembre de 2026), en formato IEEE: `Propuesta_Modelado_Dinamico_F450_IEEE.docx`.
+Seguimiento de la propuesta **«Identificación del Modelo Dinámico de Actitud de un Cuadricóptero
+F450 Mediante Redes Neuronales MLP y PINN Híbridas para la Mejora del Control PID en Cascada»**
+(Darío Francisco Restrepo Gutiérrez, Inteligencia Artificial 2026-2S, segunda entrega), en formato
+IEEE: `Propuesta_Proyecto_F450_Segunda_Entrega_IEEE.docx`.
 
 Última actualización: 2026-11-23. Detalle de cada paso en [BITACORA.md](BITACORA.md).
 
@@ -52,7 +52,9 @@ Leyenda: ✅ hecho y verificado · 🟡 hecho con diferencias o parcial · ⬜ p
 | ✅ | (1) Evaluación one-step ahead | `resultados/metricas.json` |
 | ✅ | (2) Rollout a 20 / 50 / 100 pasos (0.2 / 0.5 / 1.0 s) | 324 inicios en los 16 vuelos de prueba |
 | ✅ | RMSE por velocidad angular, ec. (8) | Por componente p, q, r |
-| 🟡 | **Pregunta de investigación**: ¿la PINN supera a la MLP? | Respuesta preliminar con **una sola semilla**: **no** con γ = 0.1. Quedan casi iguales (one-step MLP 0.41 / 0.42 / 0.27 frente a PINN 0.42 / 0.43 / 0.27 rad/s); ninguna supera a la persistencia a un paso |
+| 🟡 | **Pregunta de investigación**, parte de **precisión**: ¿la PINN supera a la MLP? | Respuesta preliminar con **una sola semilla**: **no** con γ = 0.1. Quedan casi iguales (one-step MLP 0.41 / 0.42 / 0.27 frente a PINN 0.42 / 0.43 / 0.27 rad/s); ninguna supera a la persistencia a un paso |
+| ⬜ | Pregunta de investigación, parte de **eficiencia de datos** (Tabla I: «alta eficiencia con datasets reducidos») | Sin hacer: hay que entrenar ambas redes con subconjuntos de vuelos (p. ej. 10, 25, 50 y 100 %) |
+| ⬜ | Pregunta de investigación, parte de **robustez** | Sin hacer: evaluar por separado los vuelos con viento, con carga útil y con sensores ruidosos |
 
 ## Objetivo 5 — Hardware embebido (Sec. IV, Tabla II)
 
@@ -75,11 +77,14 @@ Son puntos que conviene **ajustar en el texto de la propuesta** o justificar en 
 2. **Residuo:** la implementación compara la diferencia finita con la física **promediada** en
    [k, k+1], y no con la física instantánea. Si no, queda un error mínimo de ~1.2 rad/s² incluso con
    datos perfectos.
-3. **Sensores:** la propuesta habla de giroscopio y Madgwick, pero se usan valores verdaderos del
-   simulador.
-4. **FLOPs:** «~7000 FLOPs» equivale a ~6 690 multiplicaciones-suma (≈ 13 376 FLOPs contando 2).
-5. **Tabla II:** el STM32 aparece con «lazo PID a 100 Hz», mientras el objetivo es de 500–1000 Hz.
+3. **Sensores:** la propuesta toma el filtro de Madgwick como «fuente primaria de verdad» para los
+   ángulos y habla de p, q, r medidos por la IMU, pero se usan los valores verdaderos del simulador.
+   El dataset no trae ángulos de Madgwick.
+4. **Datos reales vs. simulados:** la pregunta de investigación y el objetivo general hablan de
+   «datos reales / experimentales de vuelo», pero los 100 vuelos son simulados (QuadSIM-PRIMBIO).
+5. **FLOPs:** «~7000 FLOPs» equivale a ~6 690 multiplicaciones-suma (≈ 13 376 FLOPs contando 2).
 6. **Salida:** la propuesta escribe Y_k = [p_k, q_k, r_k]; la red predice ω en **k+1**.
+7. **Referencias [21]–[24]** aparecen en la lista pero no se citan en el texto.
 
 ## Siguientes pasos
 
@@ -87,6 +92,8 @@ Son puntos que conviene **ajustar en el texto de la propuesta** o justificar en 
 |---|---|---|
 | ⬜ | Repetir MLP y PINN con varias semillas (p. ej. 5) | 4: saber si las diferencias son significativas |
 | ⬜ | Barrer γ (0.01, 0.1, 1) | 4: γ = 0.1 era un valor inicial sin ajustar |
+| ⬜ | Experimento de eficiencia de datos: entrenar con 10, 25, 50 y 100 % de los vuelos | Pregunta de investigación |
+| ⬜ | Experimento de robustez: métricas por separado en vuelos con viento, con carga y con sensores ruidosos | Pregunta de investigación |
 | ⬜ | Variante con p, q, r en k a la entrada, o prediciendo el incremento | 4: es la limitación principal frente a la persistencia |
 | ⬜ | Variante con `gyro_x/y/z` (con ruido) en lugar de la verdad | 1 y 4: acercarse a lo que dice la propuesta |
 | ⬜ | Revisar el hallazgo de Ω estimada desde el PWM con el motor de primer orden (error 0.195 / 0.193 rad/s²) | 3 y 5: permitiría la física a bordo sin sensor de rpm |

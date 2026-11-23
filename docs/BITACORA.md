@@ -140,12 +140,17 @@ Modelo: 6851 parámetros (26.8 KB en float32), ~13 376 FLOPs por pasada.
 
 ### Propuesta oficial
 
-- La propuesta oficial es la **segunda entrega** de Darío Francisco Restrepo Gutiérrez. Se pasó a
-  formato de artículo IEEE (dos columnas, resumen, términos índice, ecuaciones numeradas y
-  referencias [n]) en `Propuesta_Modelado_Dinamico_F450_IEEE.docx`, sin cambiar su contenido
-  técnico.
-- Se eliminó `Modelado_Dinamico_PAE-X450_IEEE.pdf`, que era otra versión de la propuesta, para
-  evitar confusiones. Sigue disponible en el historial de git.
+- La propuesta oficial es la **segunda entrega** de Darío Francisco Restrepo Gutiérrez:
+  «Identificación del Modelo Dinámico de Actitud de un Cuadricóptero F450 Mediante Redes
+  Neuronales MLP y PINN Híbridas para la Mejora del Control PID en Cascada» (Inteligencia
+  Artificial 2026-2S).
+- Se pasó a formato de artículo IEEE (dos columnas, resumen, términos índice, ecuaciones y tablas
+  numeradas, 24 referencias) en `Propuesta_Proyecto_F450_Segunda_Entrega_IEEE.docx`, sin cambiar su
+  contenido técnico. El resumen y los términos índice son nuevos (el original no los tenía). Se
+  corrigieron detalles de forma: viñetas duplicadas, «calculated» → «calculado», símbolos φ, θ, ψ y
+  subíndices.
+- Se eliminaron `Modelado_Dinamico_PAE-X450_IEEE.pdf` (otra versión de la propuesta) y una primera
+  conversión hecha por error a partir de otro documento. Ambos siguen en el historial de git.
 - [AVANCE.md](AVANCE.md) ahora sigue los 5 objetivos específicos de la propuesta oficial e
   incluye las diferencias entre propuesta e implementación.
 
