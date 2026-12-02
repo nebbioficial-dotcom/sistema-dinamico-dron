@@ -109,7 +109,7 @@ Los ángulos y velocidades son los valores verdaderos del simulador. No hay ruid
 
 Las dos redes comparten la estructura 7-64-64-32-3 con activación $\tanh$ en las capas ocultas y salida lineal (fig.~\ref{fig:arq}). Suman 6\,851 parámetros, 26.8\,KB en punto flotante de 32 bits. Las entradas y salidas se normalizan con la media y la desviación estándar del conjunto de entrenamiento. La única diferencia entre ambos modelos es la función de pérdida y el \emph{dropout} de 0.1, que se aplica solo a la MLP.
 
-\begin{figure*}[t]
+\begin{figure*}[!t]
 \centering
 \begin{tikzpicture}[
   caja/.style={draw, rounded corners=1.5pt, minimum height=7mm, align=center, font=\footnotesize, inner sep=3pt},
@@ -249,7 +249,7 @@ Horizonte & Modelo & $p$ & $q$ & $r$ \\
 \label{fig:unpaso}
 \end{figure}
 
-\begin{figure*}[t]
+\begin{figure*}[!t]
 \centering
 \includegraphics[width=\textwidth]{fig_rollout.pdf}
 \caption{RMSE de la predicción a lazo cerrado según el horizonte, por eje. Las barras de error son la desviación estándar entre cinco semillas.}
@@ -258,7 +258,7 @@ Horizonte & Modelo & $p$ & $q$ & $r$ \\
 
 Las curvas de entrenamiento (fig.~\ref{fig:entren}) cuentan lo mismo desde otro ángulo. La MLP mejora de forma sostenida y se detiene en la época 74 en la ejecución mostrada, mientras que la PINN toca su mejor validación a las 10 épocas y se corta en la 25. En promedio entre semillas, la MLP se detiene a las $54\pm16$ épocas y la PINN a las $27\pm2$.
 
-\begin{figure*}[t]
+\begin{figure*}[!t]
 \centering
 \includegraphics[width=0.85\textwidth]{fig_curvas.pdf}
 \caption{Curvas de aprendizaje de la ejecución de la semilla 0. A la izquierda, la pérdida de entrenamiento, que no es comparable entre modelos: la de la PINN incluye el término físico y la de la MLP no. A la derecha, el MSE de validación normalizado, que sí es comparable.}
@@ -299,14 +299,14 @@ Métrica & Modelo & $p$ & $q$ & $r$ \\
 \end{tabular}
 \end{table}
 
-\begin{figure*}[t]
+\begin{figure*}[!t]
 \centering
 \includegraphics[width=0.85\textwidth]{fig_dispersion.pdf}
 \caption{Velocidad angular predicha frente a la real a un paso, sobre los vuelos de prueba (densidad en escala logarítmica). La línea discontinua es la predicción perfecta.}
 \label{fig:dispersion}
 \end{figure*}
 
-\begin{figure*}[t]
+\begin{figure*}[!t]
 \centering
 \includegraphics[width=0.85\textwidth]{fig_error.pdf}
 \caption{Distribución del error a un paso por eje. La persistencia queda más concentrada alrededor de cero que las dos redes.}
@@ -410,7 +410,7 @@ Activaciones en pila & 640\,B \\
 \end{tabular}
 \end{table}
 
-\begin{figure}[t]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=\columnwidth]{fig_tiempos.pdf}
 \caption{Tiempo de inferencia en el ESP32-S3 (240\,MHz, 1\,000 muestras). Las líneas discontinuas marcan el período de un lazo a 1\,kHz y a 500\,Hz.}
