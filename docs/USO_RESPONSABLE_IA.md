@@ -99,11 +99,9 @@ escribirlo.
 
 ## 8. Declaración sugerida para el artículo y la entrega
 
-> Se utilizó el asistente de IA Claude (Anthropic) como apoyo en la programación, la generación de
-> figuras, la redacción de borradores y la búsqueda de bibliografía. El autor definió el problema,
-> proporcionó los datos, ejecutó las validaciones en hardware, revisó y verificó los resultados y es
-> el único responsable del contenido. Las referencias añadidas con ayuda de la IA fueron
-> comprobadas contra sus fuentes.
+> Se usó el asistente de IA Claude (Anthropic) como apoyo en la programación, las figuras, la
+> redacción de borradores y la búsqueda de bibliografía. El autor revisó el contenido y es
+> responsable de él.
 
 Conviene confirmar con el docente o con la editorial la política de declaración de IA que aplique,
 porque varía entre instituciones y revistas, y ajustar esta declaración a ella.
