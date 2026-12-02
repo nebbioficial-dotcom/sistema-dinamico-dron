@@ -1,0 +1,449 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{url}
+\usepackage{cite}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+
+\graphicspath{{figuras/}}
+
+\newcommand{\rads}{\ensuremath{\,\mathrm{rad/s}}}
+\newcommand{\radss}{\ensuremath{\,\mathrm{rad/s^2}}}
+
+\begin{document}
+
+\title{Modelado dinámico de la actitud de un cuadricóptero F450 con redes MLP y PINN: evaluación en simulación y despliegue en un ESP32-S3}
+
+\author{\IEEEauthorblockN{Darío Francisco Restrepo Gutiérrez}
+\IEEEauthorblockA{Programa de Ingeniería Mecatrónica\\
+Universidad Nacional de Colombia, Sede La Paz\\
+La Paz, Cesar, Colombia}}
+
+\maketitle
+
+\begin{abstract}
+Identificar la dinámica rotacional de un cuadricóptero con redes neuronales es una vía atractiva para complementar el control PID en cascada, pero no está claro que meter las ecuaciones de Newton-Euler en la función de pérdida aporte algo frente a una red de caja negra. Este trabajo compara un perceptrón multicapa (MLP) y una red informada por la física (PINN) con la misma arquitectura 7-64-64-32-3. Ambas se entrenan con 100 vuelos simulados de un F450 (410\,622 registros a 100\,Hz) para predecir las velocidades angulares del instante siguiente a partir de los ángulos de actitud y de los PWM de los cuatro motores. La evaluación, basada en 34 entrenamientos, cubre la predicción a un paso, el rollout hasta 1\,s, la eficiencia de datos, el peso de la física y la robustez al viento y al ruido. Con esa entrada la PINN no supera a la MLP: queda unos 0.009\rads{} por detrás a un paso (2.3\,\%) y no gana en ninguna otra prueba. La causa es de diseño: la red no recibe la velocidad angular actual, así que no puede cumplir la ecuación de Euler que se le impone. La MLP se exportó a C y se validó en un ESP32-S3, donde reproduce a PyTorch con un error máximo de $5.4\times10^{-7}$\rads{} y tarda 402\,\textmu s por inferencia con 27.4\,KB de pesos.
+\end{abstract}
+
+\begin{IEEEkeywords}
+modelado dinámico, cuadricóptero, redes neuronales informadas por la física, perceptrón multicapa, sistemas embebidos, ESP32-S3
+\end{IEEEkeywords}
+
+%--------------------------------------------------------------------
+\section{Introducción}
+
+Los vehículos aéreos no tripulados se usan hoy en inspección, monitoreo ambiental y agricultura de precisión \cite{shakhatreh2019}, y entre las plataformas de laboratorio el marco F450 sigue siendo de las más comunes por su costo y su modularidad. Su control de actitud, sin embargo, no es trivial. Seis grados de libertad se gobiernan con cuatro motores, la dinámica es no lineal y los acoples entre ejes no son despreciables. En la práctica casi siempre se resuelve con controladores PID en cascada, cuyas ganancias se sintonizan alrededor de un punto de operación y pierden precisión cuando aparecen perturbaciones aerodinámicas, cambios de carga o dinámica de motores distinta de la nominal. Esa limitación explica el interés por controladores robustos y adaptativos \cite{ullah2022,mechali2021}.
+
+Una alternativa es aprender la dinámica a partir de datos. Ya hay trabajos que lo hacen con redes neuronales para control de vuelo \cite{bansal2016}, con modelos NARX sobre un F450 \cite{sifuentes2024} y con controladores predictivos que incorporan un modelo aprendido \cite{torrente2021,salzmann2023,kong2025}. Dentro de esa línea, las redes informadas por la física (PINN) \cite{raissi2019} proponen una idea razonable: no tirar el conocimiento mecánico que ya se tiene y usarlo como regularizador del entrenamiento. Varios autores reportan que esto mejora la generalización en modelos de cuadricópteros \cite{gu2024,bianchi2024}.
+
+La pregunta que motiva este artículo es más modesta y más práctica. Si el objetivo final es un predictor que corra en un microcontrolador dentro del lazo de control, ¿la versión informada por la física vale la complejidad adicional frente a un MLP simple? Para responderla se entrenó un MLP y una PINN con la misma arquitectura y las mismas condiciones sobre un conjunto de vuelos simulados, y se las comparó en precisión, eficiencia de datos y robustez. Después se llevó el modelo al hardware.
+
+Las contribuciones son tres. Primero, una comparación controlada MLP-PINN con 34 entrenamientos, varias semillas y una evaluación en rollout, no solo a un paso. Segundo, un diagnóstico de por qué la PINN no ayuda con la entrada elegida, apoyado en medidas y no solo en intuición. Tercero, una implementación en C de la red, validada y cronometrada en un ESP32-S3.
+
+El resto del artículo se organiza así. La sección~\ref{sec:relacionado} resume el trabajo previo, la \ref{sec:datos} describe los datos, la \ref{sec:modelos} los modelos y el entrenamiento, la \ref{sec:eval} el protocolo de evaluación, la \ref{sec:res} los resultados, la \ref{sec:embebido} el despliegue embebido y la \ref{sec:disc} las limitaciones. La sección~\ref{sec:conc} cierra el trabajo.
+
+%--------------------------------------------------------------------
+\section{Trabajo relacionado}\label{sec:relacionado}
+
+El aprendizaje de la dinámica de cuadricópteros tiene una historia amplia. Bansal et al.\ entrenaron redes para modelar la dinámica con fines de control \cite{bansal2016}, y Saviolo et al.\ propusieron un aprendizaje temporal inspirado en la física para vuelo a alta velocidad \cite{saviolo2022}. Sobre el F450 en particular, Sifuentes et al.\ identificaron el comportamiento no lineal con un modelo NARX \cite{sifuentes2024}, y Karakaya y Goren compararon un PID con un controlador basado en NARX para el control de actitud \cite{karakaya2022}.
+
+Las PINN nacieron para resolver ecuaciones diferenciales parciales \cite{raissi2019} y se han trasladado a la estimación y el modelado de vehículos aéreos \cite{bianchi2024,gu2024}. Gu et al.\ las aplican al modelado dinámico del cuadricóptero con una restricción de monotonía local entre la entrada y la salida de la red, y obtienen una ventaja sobre la red sin restricción \cite{gu2024}. Wang et al.\ combinan una identificación iterativa de masa e inercias con una PINN que compensa las aceleraciones residuales \cite{wang2026}. Otros trabajos usan la PINN dentro de un control predictivo robusto y adaptativo \cite{sanyal2022} o para predecir la dinámica bajo viento desconocido \cite{wang2025wind}. Conviene notar que en el trabajo de Gu et al.\ la red recibe como entrada el estado completo del vehículo, incluida la velocidad angular, algo que, como se verá, resulta decisivo.
+
+En cuanto al protocolo de evaluación, Busetto et al.\ proponen un benchmark de identificación para un nanodron en el que la partición de los datos debe hacerse por vuelos completos y la prueba exigente es la simulación a varios pasos \cite{busetto2025}. Este trabajo adopta ambos criterios.
+
+%--------------------------------------------------------------------
+\section{Datos y planteamiento del problema}\label{sec:datos}
+
+\subsection{Conjunto de datos}
+
+Se usó el conjunto de vuelos simulados del PAE-X450, un cuadricóptero en X de clase F450 de 1.4\,kg con brazo de 0.225\,m, generado con el simulador QuadSIM-PRIMBIO \cite{jacome2026}. El simulador integra un modelo Newton-Euler de seis grados de libertad con cuaterniones, y cada motor responde al acelerador con una dinámica de primer orden. El conjunto reúne 100 vuelos y 410\,622 registros muestreados a 100\,Hz, con 56 variables por registro además del tiempo. Los parámetros del vehículo son los del modelo Quadrotor X de CopterSim, con inercias $J_{xx}=0.0241$, $J_{yy}=0.0239$ y $J_{zz}=0.0386$\,kg\,m$^2$.
+
+Los vuelos se reparten en siete tipos (tabla~\ref{tab:tipos}). Dos decisiones del generador son relevantes para identificar dinámica y no solo un controlador. A la salida del mezclador se suma, en cada motor por separado, una señal APRBS de escalones de amplitud y duración aleatorias, de modo que el PWM no sea casi una función del estado. Además, los vuelos con trayectoria los pilota al azar un PID en cascada o un MPC lineal. Un 35\,\% de los vuelos incluye viento con turbulencia de Dryden y un 15\,\% de los vuelos de trayectoria o actitud libre lleva carga útil.
+
+\begin{table}[t]
+\caption{Tipos de vuelo del conjunto de datos}
+\label{tab:tipos}
+\centering
+\small
+\begin{tabular}{@{}lc@{\hspace{1.5em}}lc@{}}
+\toprule
+Tipo & Vuelos & Tipo & Vuelos \\
+\midrule
+Estacionario & 10 & Escalones de posición & 12 \\
+Puntos aleatorios & 20 & Actitud libre & 20 \\
+Figura en 8 & 14 & Despegue y aterrizaje & 14 \\
+Hélice & 10 & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Particiones y pares de entrenamiento}
+
+Los 100 vuelos se dividieron por vuelo completo y estratificados por tipo en 68 de entrenamiento, 16 de validación y 16 de prueba, de modo que las muestras de un mismo vuelo nunca quedan en dos particiones. Se descartaron los pares en que el vehículo está en el suelo en $k$ o en $k+1$. Quedaron 270\,573 pares de entrenamiento, 68\,655 de validación y 64\,897 de prueba.
+
+\subsection{Entrada y salida}
+
+El modelo recibe en el instante $k$ los tres ángulos de Euler y los PWM normalizados de los cuatro motores,
+\begin{equation}
+\mathbf{x}_k=[\phi_k,\theta_k,\psi_k,u_{\mathrm{FL},k},u_{\mathrm{FR},k},u_{\mathrm{BL},k},u_{\mathrm{BR},k}]^{\!\top}\in\mathbb{R}^7,
+\label{eq:entrada}
+\end{equation}
+con $u=(\mathrm{pwm}-1000)/1000$, y predice las velocidades angulares del instante siguiente,
+\begin{equation}
+\mathbf{y}_k=\boldsymbol{\omega}_{k+1}=[p_{k+1},q_{k+1},r_{k+1}]^{\!\top}\in\mathbb{R}^3.
+\label{eq:salida}
+\end{equation}
+Los ángulos y velocidades son los valores verdaderos del simulador. No hay ruido de sensor ni filtro de actitud en la entrada.
+
+%--------------------------------------------------------------------
+\section{Modelos y entrenamiento}\label{sec:modelos}
+
+\subsection{Arquitectura común}
+
+Las dos redes comparten la estructura 7-64-64-32-3 con activación $\tanh$ en las capas ocultas y salida lineal (fig.~\ref{fig:arq}). Suman 6\,851 parámetros, 26.8\,KB en punto flotante de 32 bits. Las entradas y salidas se normalizan con la media y la desviación estándar del conjunto de entrenamiento. La única diferencia entre ambos modelos es la función de pérdida y el \emph{dropout} de 0.1, que se aplica solo a la MLP.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+  caja/.style={draw, rounded corners=1.5pt, minimum height=7mm, align=center, font=\footnotesize, inner sep=3pt},
+  capa/.style={caja, fill=black!6},
+  fis/.style={caja, fill=black!14},
+  flecha/.style={-{Stealth[length=1.8mm]}, thin}]
+  % red
+  \node[caja] (x) at (0,0) {$\mathbf{x}_k$\\(7)};
+  \node[capa] (c1) at (2.3,0) {Lineal 64\\[0pt]$\tanh$};
+  \node[capa] (c2) at (4.7,0) {Lineal 64\\[0pt]$\tanh$};
+  \node[capa] (c3) at (7.1,0) {Lineal 32\\[0pt]$\tanh$};
+  \node[capa] (c4) at (9.5,0) {Lineal 3};
+  \node[caja] (y) at (11.8,0) {$\hat{\boldsymbol\omega}_{k+1}$\\(3)};
+  \foreach \a/\b in {x/c1,c1/c2,c2/c3,c3/c4,c4/y} \draw[flecha] (\a) -- (\b);
+  % pérdidas
+  \node[caja] (lreg) at (2.3,-2.3) {$\mathcal{L}_{\mathrm{reg}}$\\$\sum\|W\|_F^2$};
+  \node[caja] (ldata) at (7.1,-2.3) {$\mathcal{L}_{\mathrm{data}}$\\MSE};
+  \node[fis] (lphys) at (11.0,-2.3) {$\mathcal{L}_{\mathrm{phys}}$\\residuo Newton-Euler};
+  % entradas de las pérdidas
+  \node[caja] (tgt) at (7.1,-4.2) {$\boldsymbol\omega_{k+1}$ real};
+  \node[caja] (ent) at (11.0,-4.2) {$\boldsymbol\omega_k,\ \boldsymbol\tau,\ \Omega$};
+  % conexiones
+  \draw[flecha] (c1.south) -- node[right, font=\scriptsize] {pesos $W$} (lreg.north);
+  \coordinate (bus) at (11.8,-1.15);
+  \draw[thin] (y.south) -- (bus);
+  \draw[flecha] (bus) -| (ldata.north);
+  \draw[flecha] (bus) -| (lphys.north);
+  \draw[flecha] (tgt.north) -- (ldata.south);
+  \draw[flecha] (ent.north) -- (lphys.south);
+  \node[font=\scriptsize, text=black!70, anchor=west, align=left] at (12.7,-2.3) {solo en la\\[-1pt] PINN ($\gamma>0$)};
+\end{tikzpicture}
+\caption{Arquitectura común y términos de la pérdida. La MLP usa $\mathcal{L}_{\mathrm{data}}+\lambda\mathcal{L}_{\mathrm{reg}}$; la PINN añade $\gamma\mathcal{L}_{\mathrm{phys}}$, que necesita la velocidad angular actual, los momentos del simulador y la velocidad neta de los rotores.}
+\label{fig:arq}
+\end{figure*}
+
+\subsection{Pérdida de la MLP}
+
+La MLP minimiza el error cuadrático medio sobre las salidas normalizadas más una regularización L2 sobre los pesos (sin sesgos),
+\begin{equation}
+\mathcal{L}_{\mathrm{MLP}}=\mathcal{L}_{\mathrm{data}}+\lambda\,\mathcal{L}_{\mathrm{reg}},\qquad
+\mathcal{L}_{\mathrm{reg}}=\sum_{l}\lVert W_l\rVert_F^2,
+\label{eq:mlp}
+\end{equation}
+con $\lambda=10^{-5}$.
+
+\subsection{Pérdida física de la PINN}
+
+La PINN añade un residuo de la ecuación de Euler para el cuerpo rígido. Con $J_{xx},J_{yy},J_{zz}$ las inercias principales, $J_m$ la inercia de un rotor y $\Omega=\Omega_1+\Omega_2-\Omega_3-\Omega_4$ la velocidad neta de los rotores (con signo según el sentido de giro), la aceleración angular es
+\begin{align}
+\dot p&=\frac{(J_{yy}-J_{zz})\,qr+\tau_x+J_m\Omega\,q}{J_{xx}},\nonumber\\
+\dot q&=\frac{(J_{zz}-J_{xx})\,pr+\tau_y-J_m\Omega\,p}{J_{yy}},\label{eq:euler}\\
+\dot r&=\frac{(J_{xx}-J_{yy})\,pq+\tau_z}{J_{zz}}.\nonumber
+\end{align}
+El último término de las dos primeras ecuaciones es el efecto giroscópico de los rotores. Se verificó con los datos que no es opcional. Sin él, el error de la ecuación frente a la aceleración real es de 1.65 y 1.79\radss{} para $p$ y $q$, y con él baja a unos 0.2\radss.
+
+El residuo compara la diferencia finita de la predicción con la física promediada sobre el intervalo $[k,k+1]$,
+\begin{equation}
+\mathbf{r}_k=\frac{\hat{\boldsymbol\omega}_{k+1}-\boldsymbol\omega_k}{\Delta t}-\mathbf{f}\!\left(\bar{\boldsymbol\omega},\bar{\boldsymbol\tau},\bar\Omega\right),
+\label{eq:residuo}
+\end{equation}
+donde $\mathbf{f}$ es el lado derecho de \eqref{eq:euler}, $\Delta t=0.01$\,s y las barras indican el promedio entre $k$ y $k+1$. El promedio importa: comparar contra la física instantánea en $k$ deja un error de unos 1.2\radss{} incluso con datos perfectos, porque la aceleración cambia dentro de los 10\,ms. La pérdida completa es
+\begin{equation}
+\mathcal{L}_{\mathrm{PINN}}=\mathcal{L}_{\mathrm{data}}+\gamma\,\mathcal{L}_{\mathrm{phys}}+\lambda\,\mathcal{L}_{\mathrm{reg}},
+\label{eq:pinn}
+\end{equation}
+\begin{equation}
+\mathcal{L}_{\mathrm{phys}}=\operatorname{mean}\!\left[\left(\mathbf{r}_k/\sigma_{\dot\omega}\right)^{2}\right],
+\label{eq:phys}
+\end{equation}
+con $\sigma_{\dot\omega}$ la desviación estándar de $\Delta\boldsymbol\omega/\Delta t$ en entrenamiento y $\gamma=0.1$ como valor de partida.
+
+Dos detalles prácticos condicionan el alcance de esta física. Los momentos $\boldsymbol\tau$ son los del simulador, y $\Omega$ se calcula con las rpm medidas, no con una estimación a partir del PWM. En un dron real ambos tendrían que estimarse.
+
+\subsection{Entrenamiento}
+
+Ambos modelos se entrenan con Adam \cite{kingma2015} (tasa de aprendizaje $10^{-3}$), lotes de 128 y un máximo de 200 épocas. Se detiene el entrenamiento tras 15 épocas sin mejorar el error de validación y se recuperan los pesos de la mejor época. Para cada configuración se repitió el entrenamiento con semillas distintas: cinco para la MLP y para la PINN con $\gamma=0.1$, y tres en las demás.
+
+%--------------------------------------------------------------------
+\section{Protocolo de evaluación}\label{sec:eval}
+
+Todas las métricas se calculan sobre los 16 vuelos de prueba y se expresan como RMSE por eje, en rad/s, con media y desviación estándar entre semillas.
+
+\textbf{Un paso.} Se predice $\boldsymbol\omega_{k+1}$ a partir de los datos verdaderos en $k$.
+
+\textbf{Rollout.} Es la prueba exigente. Desde un instante inicial se simula a lazo cerrado: la red predice $\hat{\boldsymbol\omega}_{k+1}$ con los PWM reales del vuelo, y los ángulos se actualizan integrando la cinemática de Euler con esa predicción antes de realimentarlos. Se miden horizontes de 20, 50 y 100 pasos (0.2, 0.5 y 1.0\,s). Hay 324 inicios, uno cada 2\,s y siempre sin contacto con el suelo.
+
+\textbf{Línea base de persistencia.} Se supone $\hat{\boldsymbol\omega}_{k+h}=\boldsymbol\omega_k$. Dice cuánto aporta la red frente a no predecir nada.
+
+\textbf{Pruebas adicionales.} Se barrió $\gamma\in\{0.01,0.1,1\}$; se entrenó con 10, 25, 50 y 100\,\% de los vuelos de entrenamiento, estratificados por tipo; y se evaluó la robustez separando los vuelos de prueba con viento (4) y sin él (12) y añadiendo ruido gaussiano de 0.5° y 2° a los ángulos de entrada. El conjunto de prueba no tiene vuelos con carga útil, por lo que ese efecto no pudo evaluarse. En total fueron 34 entrenamientos, unos 137 minutos de cómputo sumados en una RTX 2060 SUPER.
+
+%--------------------------------------------------------------------
+\section{Resultados}\label{sec:res}
+
+\subsection{Precisión: MLP frente a PINN}
+
+La tabla~\ref{tab:prec} y las figuras~\ref{fig:unpaso} y \ref{fig:rollout} resumen la comparación con todos los datos. A un paso, la MLP queda por delante en los tres ejes por unos 0.01\rads, es decir, 0.3685 contra 0.3770\rads{} en la media de $p$, $q$ y $r$ (2.3\,\% de diferencia). La brecha es pequeña, pero consistente: equivale a unas ocho desviaciones estándar entre semillas. En rollout las dos redes se confunden. A 20 y 50 pasos las diferencias están dentro de la variación entre semillas, y a 100 pasos la MLP gana en $q$ y $r$.
+
+La persistencia merece un comentario honesto. A un paso, ninguna de las dos redes la supera: el RMSE de la persistencia es de 0.07\rads{} en $p$ y $q$, frente a más de 0.4 de las redes. A horizontes largos la situación se invierte para $p$ y $q$, donde las redes ($\approx0.4\rads$) mejoran con claridad a la persistencia ($\approx0.7\rads$), porque no se quedan fijas en el valor inicial.
+
+\begin{table}[t]
+\caption{RMSE (rad/s) sobre los vuelos de prueba, media $\pm$ desviación estándar entre cinco semillas}
+\label{tab:prec}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llccc@{}}
+\toprule
+Horizonte & Modelo & $p$ & $q$ & $r$ \\
+\midrule
+\multirow{3}{*}{Un paso}
+ & MLP & $0.408\pm0.001$ & $0.426\pm0.001$ & $0.272\pm0.001$ \\
+ & PINN & $0.418\pm0.001$ & $0.438\pm0.004$ & $0.275\pm0.001$ \\
+ & Persist. & 0.073 & 0.071 & 0.013 \\
+\midrule
+\multirow{3}{*}{0.2\,s}
+ & MLP & $0.401\pm0.004$ & $0.432\pm0.016$ & $0.326\pm0.011$ \\
+ & PINN & $0.406\pm0.012$ & $0.431\pm0.007$ & $0.330\pm0.009$ \\
+ & Persist. & 0.726 & 0.719 & 0.244 \\
+\midrule
+\multirow{3}{*}{0.5\,s}
+ & MLP & $0.367\pm0.009$ & $0.425\pm0.022$ & $0.310\pm0.006$ \\
+ & PINN & $0.371\pm0.016$ & $0.448\pm0.027$ & $0.310\pm0.008$ \\
+ & Persist. & 0.684 & 0.713 & 0.441 \\
+\midrule
+\multirow{3}{*}{1.0\,s}
+ & MLP & $0.412\pm0.010$ & $0.515\pm0.008$ & $0.222\pm0.006$ \\
+ & PINN & $0.414\pm0.008$ & $0.531\pm0.009$ & $0.246\pm0.010$ \\
+ & Persist. & 0.779 & 0.800 & 0.393 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_un_paso.pdf}
+\caption{RMSE a un paso por eje (media y desviación estándar entre cinco semillas).}
+\label{fig:unpaso}
+\end{figure}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_rollout.pdf}
+\caption{RMSE de la predicción a lazo cerrado según el horizonte, por eje. Las barras de error son la desviación estándar entre cinco semillas.}
+\label{fig:rollout}
+\end{figure*}
+
+Las curvas de entrenamiento (fig.~\ref{fig:entren}) cuentan lo mismo desde otro ángulo. La MLP mejora de forma sostenida y se detiene en la época 74 en la ejecución mostrada, mientras que la PINN toca su mejor validación a las 10 épocas y se corta en la 25. En promedio entre semillas, la MLP se detiene a las $54\pm16$ épocas y la PINN a las $27\pm2$.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{fig_curvas.pdf}
+\caption{Curvas de aprendizaje de la ejecución de la semilla 0. A la izquierda, la pérdida de entrenamiento, que no es comparable entre modelos: la de la PINN incluye el término físico y la de la MLP no. A la derecha, el MSE de validación normalizado, que sí es comparable.}
+\label{fig:entren}
+\end{figure*}
+
+\subsection{Métricas complementarias y ejemplo de rollout}
+
+Además del RMSE, la tabla~\ref{tab:extra} reporta el error absoluto medio (MAE) y el coeficiente de determinación $R^2$ a un paso, calculados con los modelos guardados de la semilla 0 (sus RMSE coinciden con las medias de la tabla~\ref{tab:prec} dentro de unas milésimas). El $R^2$ es la cifra más reveladora: las redes explican solo una fracción pequeña de la varianza de $\boldsymbol\omega_{k+1}$ (0.29, 0.19 y 0.11 para la MLP; 0.25, 0.16 y 0.08 para la PINN), mientras que la persistencia llega a 0.98 o más. Dicho de otro modo, con ángulos y PWM como única entrada, ninguna red recupera lo que ya sabría quien conociera la velocidad angular actual.
+
+La figura~\ref{fig:dispersion} muestra lo mismo desde otro ángulo. Los puntos se concentran en una banda horizontal alrededor de cero: las redes predicen valores moderados y no reproducen las velocidades extremas. La distribución del error (fig.~\ref{fig:error}) es más ancha que la de la persistencia en los tres ejes.
+
+\begin{table}[t]
+\caption{Métricas a un paso sobre los vuelos de prueba (modelos de la semilla 0): MAE y RMSE en rad/s, y coeficiente de determinación $R^2$}
+\label{tab:extra}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llccc@{}}
+\toprule
+Métrica & Modelo & $p$ & $q$ & $r$ \\
+\midrule
+\multirow{3}{*}{MAE}
+ & MLP & 0.252 & 0.251 & 0.072 \\
+ & PINN & 0.258 & 0.259 & 0.087 \\
+ & Persist. & 0.042 & 0.042 & 0.006 \\
+\midrule
+\multirow{3}{*}{RMSE}
+ & MLP & 0.410 & 0.425 & 0.269 \\
+ & PINN & 0.419 & 0.433 & 0.274 \\
+ & Persist. & 0.073 & 0.071 & 0.013 \\
+\midrule
+\multirow{3}{*}{$R^2$}
+ & MLP & 0.285 & 0.189 & 0.108 \\
+ & PINN & 0.252 & 0.158 & 0.076 \\
+ & Persist. & 0.977 & 0.977 & 0.998 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{fig_dispersion.pdf}
+\caption{Velocidad angular predicha frente a la real a un paso, sobre los vuelos de prueba (densidad en escala logarítmica). La línea discontinua es la predicción perfecta.}
+\label{fig:dispersion}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{fig_error.pdf}
+\caption{Distribución del error a un paso por eje. La persistencia queda más concentrada alrededor de cero que las dos redes.}
+\label{fig:error}
+\end{figure*}
+
+La figura~\ref{fig:ejemplo} ilustra un rollout de 1\,s. Se eligió, entre los vuelos de prueba, la ventana con mayor variación de $p$ y $q$, de modo que es un caso exigente, no uno típico. Las redes siguen la oscilación de $p$ y $q$ en forma aproximada, pero subestiman los picos y pierden la fase en algunos tramos. En $r$ el seguimiento es pobre, y la MLP y la PINN se comportan de manera parecida.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_ejemplo_rollout.pdf}
+\caption{Ejemplo de rollout de 1\,s en una ventana de alta excitación: velocidad angular real y predicha por la MLP y la PINN.}
+\label{fig:ejemplo}
+\end{figure}
+
+\subsection{Peso de la física y eficiencia de datos}
+
+El peso $\gamma$ se comporta como el síntoma que uno esperaría si la física estorbara (fig.~\ref{fig:gamma}). Con $\gamma=0.01$ el RMSE medio a un paso es de 0.372\rads, casi el de la MLP (0.3685), y a medida que $\gamma$ crece el resultado empeora, hasta 0.377 con $\gamma=0.1$ y 0.378 con $\gamma=1$.
+
+La hipótesis que motiva a las PINN, que la física permite aprender con menos datos, tampoco se sostuvo (fig.~\ref{fig:datos} y tabla~\ref{tab:datos}). La PINN es peor en las cuatro fracciones y la brecha de 0.007 a 0.009\rads{} no se cierra al reducir los datos. Con 10\,\% de los vuelos la PINN varía menos entre semillas ($\pm0.005$ frente a $\pm0.012$), pero no es más precisa.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_gamma.pdf}
+\caption{RMSE medio a un paso de la PINN según el peso $\gamma$. La línea discontinua es la MLP.}
+\label{fig:gamma}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_datos.pdf}
+\caption{Eficiencia de datos: RMSE medio a un paso según el porcentaje de vuelos de entrenamiento.}
+\label{fig:datos}
+\end{figure}
+
+\begin{table}[t]
+\caption{RMSE medio a un paso (rad/s) según la fracción de vuelos de entrenamiento}
+\label{tab:datos}
+\centering
+\small
+\begin{tabular}{@{}rccc@{}}
+\toprule
+Datos & Vuelos & MLP & PINN \\
+\midrule
+10\,\% & 7 & $0.402\pm0.012$ & $0.409\pm0.005$ \\
+25\,\% & 18 & $0.380\pm0.005$ & $0.389\pm0.004$ \\
+50\,\% & 34 & $0.374\pm0.002$ & $0.382\pm0.002$ \\
+100\,\% & 68 & $0.369\pm0.001$ & $0.377\pm0.001$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Robustez}
+
+El viento degrada a las dos redes por igual (fig.~\ref{fig:robustez}a). A un paso, el RMSE medio pasa de 0.323 a 0.487\rads{} en la MLP y de 0.330 a 0.500\rads{} en la PINN, y en rollout a 1\,s sube hasta 0.60\rads{} en ambas (desde 0.28 en la MLP y 0.30 en la PINN). El ruido en los ángulos prácticamente no cambia nada (fig.~\ref{fig:robustez}b): con 2° el error aumenta como máximo unos 0.003\rads{} en las dos. Esto último es una pista, no una virtud, y se retoma abajo.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_robustez.pdf}
+\caption{Robustez: (a) vuelos con y sin viento; (b) ruido gaussiano añadido a los ángulos de entrada.}
+\label{fig:robustez}
+\end{figure}
+
+\subsection{Por qué la física no ayuda con esta entrada}
+
+Los resultados apuntan a una causa de diseño, no de implementación. La ecuación de Euler \eqref{eq:euler} implica que $\boldsymbol\omega_{k+1}\approx\boldsymbol\omega_k+\Delta t\,\mathbf{f}(\boldsymbol\omega_k,\boldsymbol\tau_k,\Omega_k)$, es decir, que la salida depende de la velocidad angular actual. Pero la entrada de la red \eqref{eq:entrada} no contiene $\boldsymbol\omega_k$. Por eso el término físico le pide a la red algo que no puede alcanzar con la información que recibe, y el entrenamiento lo paga: la PINN se detiene antes y con peor validación. Esto es coherente con lo que se ha descrito para las PINN en general: una restricción física blanda puede volver más difícil la optimización, aunque en ese caso el análisis se hizo sobre ecuaciones en derivadas parciales y no sobre dinámica de vehículos \cite{krishnapriyan2021}.
+
+Tres observaciones respaldan esta lectura. La primera es el residuo físico. Un error de 0.4\rads{} en $\omega_{k+1}$, dividido entre $\Delta t=0.01$\,s, equivale a unos 40\radss, y eso es lo que se mide en ambas redes: 40.9, 42.7 y 27.2\radss{} en $p$, $q$ y $r$ para la MLP, y 41.9, 43.9 y 27.5 para la PINN. El residuo está dominado por el error de datos, y la PINN ni siquiera lo reduce. La segunda es la insensibilidad al ruido en los ángulos: sugiere que las redes extraen poca información de ellos y predicen sobre todo a partir del PWM. La tercera es la persistencia, que a un paso supera por mucho a ambas redes, otra señal de que a la entrada le falta la información dominante.
+
+%--------------------------------------------------------------------
+\section{Despliegue en un ESP32-S3}\label{sec:embebido}
+
+\subsection{Exportación a C}
+
+La MLP se exportó a C puro en punto flotante de 32 bits, sin reservas dinámicas de memoria y con una sola dependencia externa, \texttt{tanhf}. Llevar redes a controladores de vuelo embebidos tiene antecedentes, como un módulo de inferencia de redes para el autopiloto PX4 \cite{hegre2025} o el uso de TinyML en microcontroladores a bordo de drones \cite{raza2021}. La normalización de entradas y salidas se pliega en los pesos de la primera y la última capa, de modo que el código recibe los ángulos y los PWM normalizados tal como salen de los sensores y devuelve $p$, $q$ y $r$ en rad/s. Cada inferencia cuesta 6\,688 multiplicaciones-suma y 160 evaluaciones de $\tanh$.
+
+\subsection{Validación y tiempos}
+
+La versión en C se comparó con PyTorch sobre 200 casos del conjunto de prueba (600 componentes), ejecutados dentro de la propia placa para que el puerto serie no afecte a las medidas. El error máximo fue de $5.4\times10^{-7}$\rads{} y el medio de $6.9\times10^{-8}$\rads, sin valores no finitos, es decir, la implementación reproduce el modelo dentro del redondeo de punto flotante.
+
+Los tiempos se midieron con el temporizador interno del ESP32-S3 a 240\,MHz, sobre 1\,000 inferencias (cinco pasadas de los 200 casos) almacenadas en memoria y resumidas al final (tabla~\ref{tab:emb} y fig.~\ref{fig:tiempos}). La inferencia dura 402\,\textmu s en promedio, con un p99 de 413\,\textmu s, lo que da unas 2\,487 inferencias por segundo.
+
+\begin{table}[t]
+\caption{Resultados de la implementación embebida}
+\label{tab:emb}
+\centering
+\small
+\begin{tabular}{@{}lc@{}}
+\toprule
+Magnitud & Valor \\
+\midrule
+Error máximo frente a PyTorch & $5.4\times10^{-7}$\rads \\
+Tiempo de inferencia, media & 402\,\textmu s \\
+Tiempo de inferencia, mediana / p99 & 401 / 413\,\textmu s \\
+Tiempo de inferencia, mínimo / máximo & 393 / 1330\,\textmu s \\
+Pesos (float32) & 27.4\,KB \\
+Código de la inferencia\textsuperscript{a} & 344\,B \\
+Activaciones en pila & 640\,B \\
+\bottomrule
+\multicolumn{2}{@{}l}{\scriptsize\textsuperscript{a}Compilado para Cortex-M7 con FPU de precisión simple.}
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_tiempos.pdf}
+\caption{Tiempo de inferencia en el ESP32-S3 (240\,MHz, 1\,000 muestras). Las líneas discontinuas marcan el período de un lazo a 1\,kHz y a 500\,Hz.}
+\label{fig:tiempos}
+\end{figure}
+
+Frente a la frecuencia de control, el resultado es matizado. A 500\,Hz el período es de 2\,000\,\textmu s y la inferencia ocupa en promedio el 20\,\%. A 1\,kHz el período es de 1\,000\,\textmu s y la media ocupa el 40\,\%, un margen cómodo, pero el máximo observado (1\,330\,\textmu s) lo supera. Fue una sola muestra entre 1\,000. No se identificó su origen, y entre las causas plausibles están tareas del sistema operativo de la placa o un fallo de caché. Si esos picos se repiten, la inferencia tendría que aislarse en un núcleo dedicado. El tiempo medido es además bastante mayor que los 100 a 200\,\textmu s que se estimaron antes de medir, así que conviene tomar las cifras de hardware como medidas y no como supuestos.
+
+En cuanto a memoria, los pesos ocupan 27.4\,KB y las activaciones 640\,B de pila. El tamaño del código y de la pila se midieron en la compilación para Cortex-M7 (STM32H7), mientras que el tiempo de inferencia en esa familia queda pendiente de medirse en la placa.
+
+%--------------------------------------------------------------------
+\section{Discusión y limitaciones}\label{sec:disc}
+
+Conviene ser claro sobre lo que estos resultados dicen y lo que no. Dicen que, con la entrada [ángulos, PWM], una PINN con el residuo de Newton-Euler no mejora a una MLP en un dataset simulado grande y variado. No dicen que las PINN no sirvan para modelar cuadricópteros. Gu et al., que sí reportan ventaja, entregan a la red el estado completo \cite{gu2024}, y esta comparación no reproduce esa condición.
+
+Las limitaciones son varias. Los datos son simulados y los ángulos y velocidades son los verdaderos del simulador, no estimaciones de un filtro de actitud como los de Madgwick \cite{madgwick2010} o Mahony \cite{mahony2008}, así que el rendimiento con una IMU real será distinto. La física de la PINN usa los momentos del simulador y las rpm medidas, magnitudes que un dron real no entrega directamente. Cada configuración se repitió solo entre tres y cinco veces, la prueba incluye apenas cuatro vuelos con viento y ninguno con carga útil. En el despliegue, el tiempo de inferencia se midió únicamente en el ESP32-S3, y la versión cuantizada a enteros de 8 bits no se evaluó. Por último, la comparación de tiempos con la familia STM32H7 sigue pendiente.
+
+%--------------------------------------------------------------------
+\section{Conclusiones y trabajo futuro}\label{sec:conc}
+
+Se comparó un MLP y una PINN con igual arquitectura para predecir la velocidad angular de un F450 simulado. Con la entrada de ángulos y PWM, la PINN no superó al MLP en precisión a un paso, en rollout, en eficiencia de datos ni en robustez, y el peso de la física óptimo fue el menor de los probados. La razón identificada es que la red no recibe la velocidad angular actual y no puede satisfacer la ecuación de Euler. El MLP, en cambio, resultó viable en hardware: se reproduce con error de $5.4\times10^{-7}$\rads{} en un ESP32-S3, ocupa 27.4\,KB y tarda en promedio 402\,\textmu s por inferencia.
+
+El paso siguiente con más impacto esperado es incluir $\boldsymbol\omega_k$ en la entrada, o predecir el incremento $\boldsymbol\omega_{k+1}-\boldsymbol\omega_k$, que es el planteamiento bajo el cual la física de la PINN sí es alcanzable. También queda repetir el estudio con datos del dron real, medir el tiempo de inferencia en el STM32H723, evaluar la versión cuantizada y estudiar la integración del modelo en un esquema de control predictivo.
+
+\subsection*{Disponibilidad}
+
+El código, los resultados de los 34 entrenamientos y las figuras están en el repositorio del proyecto, \url{https://github.com/nebbioficial-dotcom/sistema-dinamico-dron}.
+
+\section*{Agradecimientos}
+
+Los datos simulados provienen del trabajo del Semillero PRIMBIO del Grupo IAM-NANO de la Universidad Nacional de Colombia, Sede La Paz \cite{jacome2026}.
+
+\bibliographystyle{IEEEtran}
+\bibliography{referencias}
+
+\end{document}

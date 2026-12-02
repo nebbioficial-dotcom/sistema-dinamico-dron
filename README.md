@@ -5,11 +5,22 @@ Implementación de la propuesta *«Modelado Dinámico de la Actitud de un Cuadri
 - **MLP (caja negra):** 7 → 64 → 64 → 32 → 3, tanh, aprendizaje supervisado.
 - **PINN (híbrida):** misma red, con el residuo de Newton-Euler en la pérdida.
 
-> **Estado (23-11-2026):** la carpeta `dron/` no venía en el archivo comprimido del proyecto y se
+> **Estado (02-12-2026):** objetivos 1 a 4 cumplidos; el 5 está medido en ESP32-S3 y falta la
+> placa STM32H723 (ver [docs/AVANCE.md](docs/AVANCE.md)). Historial de la reconstrucción:
+>
+> **Reconstrucción (23-11-2026):** la carpeta `dron/` no venía en el archivo comprimido del proyecto y se
 > reconstruyó a partir de este README, de `Explicacion_MLP_PINN_Modelo_Dinamico_Dron.pdf` y de
 > `Datos/LEEME.md`. Se verificó contra los resultados originales (ver
 > [docs/BITACORA.md](docs/BITACORA.md)). Los resultados originales se conservan en
 > `resultados_originales/`.
+
+## Documentación
+
+- [docs/AVANCE.md](docs/AVANCE.md): cumplimiento de los objetivos de la propuesta.
+- [docs/EXPERIMENTOS.md](docs/EXPERIMENTOS.md): resultados de los 34 entrenamientos.
+- [docs/INFORME_ESP32S3.md](docs/INFORME_ESP32S3.md): validación y tiempos en la placa.
+- [docs/BITACORA.md](docs/BITACORA.md): registro cronológico.
+- [docs/USO_RESPONSABLE_IA.md](docs/USO_RESPONSABLE_IA.md): qué se hizo con ayuda de IA, cómo se verificó y qué falta.
 
 ## Estructura
 
@@ -21,7 +32,13 @@ dron/modelos.py            arquitectura común (7-64-64-32-3)
 dron/entrenamiento.py      Adam, batch 128, early stopping, pérdida MLP y PINN
 dron/evaluacion.py         one-step y rollout a 20, 50 y 100 pasos
 Datos/                     dataset PAE-X450 (100 vuelos a 100 Hz)
-resultados/                métricas, historia y pesos (se generan al ejecutar)
+experimentos.py            batería de 34 entrenamientos (semillas, γ, datos, robustez)
+resumen_experimentos.py    resume los resultados de la batería
+resultados/                métricas, historia, pesos y experimentos (se generan al ejecutar)
+resultados_originales/     resultados de referencia con los que se verificó la reconstrucción
+embebido/                  exportación a C, prueba en PC, benchmark STM32 y sketch ESP32-S3
+articulo/                  artículo IEEE en LaTeX, bibliografía y scripts de las figuras
+docs/                      bitácora, avance, experimentos, informe ESP32-S3, uso responsable de IA
 environment.yml            entorno conda
 SistemaDinamicoDron.pyproj proyecto de Visual Studio
 ```
@@ -76,3 +93,16 @@ Estimar Ω desde el PWM con el modelo lineal del ESC da un error de ~1.0 rad/s²
 - **Verdad, no sensores.** Los ángulos y velocidades son los verdaderos del simulador, no las lecturas de la IMU con ruido ni el filtro de Madgwick.
 - **Torques.** La física usa los momentos `tau_x/y/z` del simulador, que en un dron real habría que estimar.
 - **Dataset simulado.** Los resultados describen el modelo simulado, no un dron físico.
+
+## Uso de inteligencia artificial
+
+Parte del código, de los informes y del artículo se redactó con ayuda de una herramienta de IA.
+Qué se hizo con ella, cómo se verificó y qué falta por comprobar está en
+[docs/USO_RESPONSABLE_IA.md](docs/USO_RESPONSABLE_IA.md).
+
+## Licencia y datos
+
+El repositorio es privado y todavía no tiene licencia. El dataset es del Semillero PRIMBIO
+(Jácome, 2026; ver `Datos/LEEME.md`), y conviene aclarar con sus autores las condiciones de uso
+antes de hacer público el repositorio. `Datos/LEEME.md` menciona archivos (`verificacion.md`,
+`figuras/`, `cargar_dataset.py`) que no están en esta copia.

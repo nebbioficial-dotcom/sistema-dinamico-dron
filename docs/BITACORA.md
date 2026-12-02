@@ -184,3 +184,16 @@ Modelo: 6851 parámetros (26.8 KB en float32), ~13 376 FLOPs por pasada.
   recomienda `Datos/LEEME.md`. Es el cambio con más impacto esperado.
 - Barrer γ (por ejemplo 0.01, 0.1, 1) y la paciencia de la PINN.
 - Repetir con varias semillas para saber qué diferencias MLP/PINN son significativas.
+
+## 2026-12-02 — Auditoría del repositorio y documento de uso de IA
+
+- Se revisó el repositorio: sin credenciales ni claves, sintaxis de todo el código Python válida, y la
+  prueba en PC del código C exportado da 9.5e-7 rad/s de error máximo frente a PyTorch.
+- Hallazgos: el README estaba desactualizado (no mencionaba `embebido/`, `articulo/`, la batería de
+  experimentos ni los informes nuevos); `Datos/LEEME.md` cita archivos que no están en esta copia;
+  el repositorio es privado y sin licencia; faltaba subir `embebido/`, `articulo/` y
+  `docs/INFORME_ESP32S3.md`.
+- Se añadió [USO_RESPONSABLE_IA.md](USO_RESPONSABLE_IA.md) y se actualizó el README.
+- Pendiente sin cambios: medir en STM32H723, int8, pico de 1330 µs, revisar las 24 referencias de la
+  propuesta.
+

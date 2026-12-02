@@ -17,7 +17,7 @@ Leyenda: ✅ hecho y verificado · 🟡 hecho con diferencias o parcial · ⬜ p
 | 2 | Diseñar e implementar el Modelo 1 (MLP de caja negra) | ✅ |
 | 3 | Diseñar e implementar el Modelo 2 (PINN híbrida con residuo de Newton-Euler) | ✅ (con término giroscópico, ver diferencias) |
 | 4 | Evaluar y comparar con one-step y rollout a 20, 50 y 100 pasos (RMSE) | ✅ 34 entrenamientos: semillas, γ, eficiencia de datos y robustez ([EXPERIMENTOS.md](EXPERIMENTOS.md)) |
-| 5 | Viabilidad en STM32H723VGT6 y ESP32-S3 a 500–1000 Hz | ⬜ solo el cálculo de tamaño y operaciones |
+| 5 | Viabilidad en STM32H723VGT6 y ESP32-S3 a 500–1000 Hz | 🟡 ESP32-S3 medido y validado (402 µs de media, un pico de 1330 µs); STM32H723 pendiente de medir en placa ([informe](INFORME_ESP32S3.md), [embebido/](../embebido/)) |
 
 ---
 
@@ -62,10 +62,14 @@ Leyenda: ✅ hecho y verificado · 🟡 hecho con diferencias o parcial · ⬜ p
 
 | | Punto | Estado y evidencia |
 |---|---|---|
-| 🟡 | Tamaño del modelo en Flash, float32 e int8 | float32: 6851 × 4 B = **26.8 KB** (< 40 KB de la propuesta). int8: ~6.7 KB estimado, sin probar |
-| 🟡 | Operaciones por pasada | 6 688 multiplicaciones-suma ≈ **13 376 FLOPs** si se cuentan 2 por multiplicación-suma (la propuesta dice ~7000, que corresponde a contar 1) |
-| ⬜ | RAM de activaciones | Estimado: 64 + 64 + 32 + 3 valores ≈ 0.7 KB en float32. Sin medir |
-| ⬜ | Tiempo de inferencia en STM32H723 (15–30 μs) y ESP32-S3 (100–200 μs) | Sin medir: faltan exportación del modelo y firmware de prueba |
+| ✅ | Exportación a C sin dependencias (`embebido/modelo_dron.c`) | Normalización plegada en los pesos; el firmware recibe ángulos y PWM crudos y devuelve p, q, r en rad/s |
+| ✅ | Validación de la versión en C frente a PyTorch | 200 casos de prueba: error máximo 9.5e-7 rad/s (`embebido/prueba_host.c`) |
+| ✅ | Tamaño compilado para Cortex-M7 con FPU de precisión simple | Pesos en Flash: **27.4 KB** (< 40 KB de la propuesta); código: 344 B; RAM de activaciones: 640 B en pila; única dependencia externa: `tanhf` de la libm |
+| 🟡 | Operaciones por pasada | 6 688 multiplicaciones-suma y 160 `tanhf`. Con 2 FLOPs por multiplicación-suma son ≈ 13 376 FLOPs (la propuesta dice ~7000, que corresponde a contar 1) |
+| ✅ | Tiempo y validación en ESP32-S3 | Medido en placa: media 402 µs, p99 413 µs, máximo 1330 µs (un caso de 1000). Error máximo frente a PyTorch 5.4e-7 rad/s sobre 200 casos: VALIDADO. Ver [INFORME_ESP32S3.md](INFORME_ESP32S3.md) |
+| 🟡 | Picos de tiempo por encima de 1 ms | Un caso de 1000 superó el ciclo de 1000 Hz. Pendiente: frecuencia de los picos y, si se repiten, núcleo dedicado con FreeRTOS |
+| ⬜ | Tiempo en STM32H723 (15–30 μs según la propuesta) | Programa listo (`embebido/bench_stm32.c`); falta ejecutarlo en la placa del dron |
+| ⬜ | Versión int8 | Sin cuantizar ni medir |
 | ⬜ | Elegir la arquitectura final (MLP o PINN) | Depende del objetivo 4 con varias semillas y del objetivo 5 |
 
 ---
