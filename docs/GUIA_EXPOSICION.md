@@ -20,7 +20,7 @@ Si te quedas sin tiempo, di solo esto. Todo lo demás lo sostiene.
 # 2. Cifras para memorizar
 
 | Tema | Cifra |
-|---|---|
+|--------|----------------------------|
 | Dataset | 100 vuelos simulados, 410 622 registros, 100 Hz, 56 variables, 7 tipos de vuelo |
 | Partición | Por vuelo, 68 / 16 / 16 % (270 573 / 68 655 / 64 897 pares) |
 | Red | 7-64-64-32-3, tanh, 6 851 parámetros (26,8 KB en float32) |
@@ -45,7 +45,7 @@ Si te quedas sin tiempo, di solo esto. Todo lo demás lo sostiene.
 Tiempo total aproximado: 18–20 minutos. Las notas del orador del PowerPoint tienen el mismo guion con más detalle.
 
 | # | Diapositiva | Qué decir (idea clave) | Tiempo |
-|---|---|---|---|
+|----|-----------|-----------------------------------------|-------|
 | 1 | Portada | Saludo y presentación. | 10 s |
 | 2 | Título | Título, autor, y que complementa el trabajo del dron con STM32. Anuncia el orden: problema, datos, modelos, entrenamiento, resultados, ESP32, conclusiones. | 30 s |
 | 3 | Dónde entra el modelo | Señala la caja "Dinámica del dron (planta)" en el diagrama. El PID se sintoniza en un punto de operación y la planta tiene incertidumbre. Un modelo aprendido podría complementarlo si cabe en el microcontrolador. | 1 min |
@@ -62,7 +62,7 @@ Tiempo total aproximado: 18–20 minutos. Las notas del orador del PowerPoint ti
 | 14 | ESP32-S3 | 402 µs, error 5,4×10⁻⁷ frente a PyTorch, 20 % del periodo a 500 Hz. Menciona el pico de 1330 µs como pendiente. | 1,5 min |
 | 15 | Conclusiones | Tres conclusiones y el siguiente paso (ω(k) en la entrada o Δω, STM32H723, int8, dron real). | 1,5 min |
 | 16 | Alcance y IA | Límites y uso responsable de IA, con naturalidad y sin disculparte. | 1 min |
-| 17–18 | Referencias y gracias | Abre a preguntas. | 20 s |
+| 17-18 | Referencias y gracias | Abre a preguntas. | 20 s |
 
 # 4. Preguntas probables y cómo responderlas
 
