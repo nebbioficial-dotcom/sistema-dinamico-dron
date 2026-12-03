@@ -6,3 +6,4 @@ __pycache__/
 .venv/
 venv/
 resultados/experimentos/*.log
+resultados_v2/rapido_*/

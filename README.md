@@ -14,6 +14,10 @@ Implementación de la propuesta *«Modelado Dinámico de la Actitud de un Cuadri
 > [docs/BITACORA.md](docs/BITACORA.md)). Los resultados originales se conservan en
 > `resultados_originales/`.
 
+## Versión 2 (rama `v2-entrada-omega-delta`)
+
+Entrada de 11 variables con ω_k, objetivo Δω, física de la PINN calculada desde el PWM y puntos de colocación. Convive con la versión 1 sin modificarla. Ver [docs/GUIA_V2.md](docs/GUIA_V2.md).
+
 ## Documentación
 
 - [docs/AVANCE.md](docs/AVANCE.md): cumplimiento de los objetivos de la propuesta.

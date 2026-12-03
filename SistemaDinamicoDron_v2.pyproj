@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <SchemaVersion>2.0</SchemaVersion>
+    <ProjectGuid>{5C1B7E2A-9D43-4F6B-8A21-3E7D0C9B2F15}</ProjectGuid>
+    <ProjectHome>.</ProjectHome>
+    <StartupFile>main_v2.py</StartupFile>
+    <SearchPath>
+    </SearchPath>
+    <WorkingDirectory>.</WorkingDirectory>
+    <OutputPath>.</OutputPath>
+    <Name>SistemaDinamicoDron_v2</Name>
+    <RootNamespace>SistemaDinamicoDron_v2</RootNamespace>
+    <LaunchProvider>Standard Python launcher</LaunchProvider>
+    <CommandLineArguments>
+    </CommandLineArguments>
+    <IsWindowsApplication>False</IsWindowsApplication>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="main_v2.py" />
+    <Compile Include="dron_v2\__init__.py" />
+    <Compile Include="dron_v2\datos.py" />
+    <Compile Include="dron_v2\fisica.py" />
+    <Compile Include="dron_v2\entrenamiento.py" />
+    <Compile Include="dron_v2\evaluacion.py" />
+    <Compile Include="dron\__init__.py" />
+    <Compile Include="dron\datos.py" />
+    <Compile Include="dron\fisica.py" />
+    <Compile Include="dron\modelos.py" />
+    <Compile Include="dron\entrenamiento.py" />
+    <Compile Include="dron\evaluacion.py" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="environment.yml" />
+    <Content Include="README.md" />
+    <Content Include="docs\GUIA_V2.md" />
+    <Content Include="entrenar_v2.bat" />
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="dron\" />
+    <Folder Include="Datos\" />
+    <Folder Include="dron_v2\" />
+    <Folder Include="resultados_v2\" />
+  </ItemGroup>
+  <PropertyGroup>
+    <VisualStudioVersion Condition="'$(VisualStudioVersion)' == ''">17.0</VisualStudioVersion>
+    <PtvsTargetsFile>$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)\Python Tools\Microsoft.PythonTools.targets</PtvsTargetsFile>
+  </PropertyGroup>
+  <Import Project="$(PtvsTargetsFile)" Condition="Exists($(PtvsTargetsFile))" />
+</Project>
