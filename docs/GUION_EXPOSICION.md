@@ -9,7 +9,7 @@ lang: es
 
 # Diapositiva 1 · Portada (10 s)
 
-Buenas tardes. Voy a presentar el trabajo que desarrollé en el proyecto de redes neuronales: el modelado dinámico de la actitud de un cuadricóptero F450.
+Buenas tardes. Voy a presentar el trabajo que desarrollé en la asignatura de Inteligencia Artificial: el modelado dinámico de la actitud de un cuadricóptero F450.
 
 # Diapositiva 2 · Título (30 s)
 
