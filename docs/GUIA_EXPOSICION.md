@@ -14,7 +14,7 @@ Si te quedas sin tiempo, di solo esto. Todo lo demás lo sostiene.
 ## Las tres ideas que el jurado debe llevarse
 
 1. **El resultado es negativo y está bien explicado:** la física no ayudó, y se sabe por qué.
-2. **La física implementada es correcta:** el residuo de Newton-Euler reproduce el error de los datos (correlación 0,9999).
+2. **La física implementada es seria:** incluye el término giroscópico de los rotores, que reduce el error de la ecuación frente a los datos de 1,65 a ≈ 0,2 rad/s² en p.
 3. **El trabajo es honesto sobre sus límites:** datos simulados, STM32 sin medir, int8 sin probar.
 
 # 2. Cifras para memorizar
@@ -26,12 +26,14 @@ Si te quedas sin tiempo, di solo esto. Todo lo demás lo sostiene.
 | Red | 7-64-64-32-3, tanh, 6 851 parámetros (26,8 KB en float32) |
 | PINN | MSE + γ·L_fís, γ = 0,1, sin dropout; MLP: MSE + L2 (λ = 10⁻⁵), dropout 0,1 |
 | Entrenamiento | Adam, lote 128, tasa 10⁻³, parada temprana (MLP época 74, PINN época 25) |
-| Corridas | 34 modelos, 137 min sumados, RTX 2060 SUPER, 5 semillas |
+| Corridas | 34 modelos, 137 min sumados, RTX 2060 SUPER; 5 semillas para la MLP y la PINN con γ = 0,1, y 3 en las demás configuraciones |
 | Un paso (media p, q, r) | MLP 0,369 · PINN 0,377 · persistencia 0,052 rad/s |
 | Diferencia a un paso | ≈ 0,009 rad/s (2,3 %), unas ocho desviaciones estándar entre semillas |
 | R² a un paso | MLP 0,29 / 0,19 / 0,11 · PINN 0,25 / 0,16 / 0,08 · persistencia 0,98–1,00 |
 | Rollout 0,2 / 0,5 / 1,0 s | MLP 0,386 / 0,367 / 0,383 · PINN 0,389 / 0,376 / 0,397 · persistencia 0,563 / 0,613 / 0,657 |
-| Comprobación física | Residuo en p y q: 1,65 y 1,79 rad/s² sin término giroscópico; 0,22 y 0,23 con él; correlación 0,9999 |
+| Comprobación física | Error de la ecuación en p y q: 1,65 y 1,79 rad/s² sin término giroscópico; ≈ 0,2 con él (0,22 y 0,23 en `docs/AVANCE.md`) |
+| Residuo físico de las redes | ≈ 40 rad/s² en p y q (MLP 40,9 / 42,7 / 27,2; PINN 41,9 / 43,9 / 27,5): dominado por el error de datos |
+| Paradas | MLP 54 ± 16 épocas en promedio (74 en la semilla 0); PINN 27 ± 2 (25 en la semilla 0, mejor validación hacia la época 10) |
 | Peso de la física γ | 0,372 (γ = 0,01), 0,377 (0,1), 0,378 (1); la MLP, 0,369 |
 | Eficiencia de datos | La PINN es peor con las 4 fracciones (10, 25, 50, 100 %), por 0,007 a 0,009 rad/s |
 | Viento | A un paso: MLP 0,323 → 0,487; PINN 0,330 → 0,500 rad/s. En rollout a 1 s sube hasta 0,60 en ambas |
@@ -55,7 +57,7 @@ Tiempo total aproximado: 18–20 minutos. Las notas del orador del PowerPoint ti
 | 7 | Entrenamiento | 34 corridas. La pérdida de entrenamiento de la PINN incluye el término físico y no es comparable; el MSE de validación sí. | 1,5 min |
 | 8 | A un paso | La MLP gana por 2,3 %. **Pero** la persistencia (0,052) supera a ambas. Explica que el R² bajo se ve en la dispersión. | 1,5 min |
 | 9 | Rollout | Diferencias dentro de la variación entre semillas. Ambas mejoran a la persistencia en p y q a largo plazo. | 1,5 min |
-| 10 | Ejemplo de rollout | Siguen el patrón de p y q (subestiman amplitud); r es más ruidoso. La distribución del error muestra que la persistencia concentra el error en cero. | 1 min |
+| 10 | Ejemplo de rollout | Es una ventana de alta excitación, un caso exigente y **no típico**. Siguen el patrón de p y q, subestiman los picos y pierden la fase en algunos tramos; en r el seguimiento es pobre. La distribución del error muestra que la persistencia concentra el error en cero. | 1 min |
 | 11 | γ y eficiencia de datos | Menos física, mejor. La PINN es peor con las cuatro fracciones: la hipótesis "la física ayuda con pocos datos" **no** se confirma. | 1,5 min |
 | 12 | Robustez | Viento degrada a ambas por igual; ruido casi no afecta. Carga útil no evaluada. Solo 4 vuelos de prueba con viento. | 1 min |
 | 13 | Por qué la física no ayudó | **La diapositiva clave.** Newton-Euler necesita ω(k); la red no lo recibe. La persistencia lo confirma (R² 0,98–1,00). Lección: la física debe restringir la relación entrada–salida. | 1,5 min |
@@ -100,7 +102,7 @@ Una red neuronal cuya pérdida incluye, además del error de datos, el residuo d
 La dinámica rotacional de Newton-Euler con el término giroscópico de los rotores. El residuo se compara con la diferencia finita de ω, promediada en el intervalo [k, k+1]. Usa los momentos del simulador y las rpm medidas.
 
 **¿Cómo sabes que la física está bien implementada?**
-Con la comprobación previa: sin el término giroscópico, el residuo en p y q es de 1,65 y 1,79 rad/s²; con él baja a 0,22 y 0,23, y la correlación entre el residuo físico y el error de datos dividido por Δt es de 0,9999. Es decir, el fallo no está en la ecuación.
+Con los datos: sin el término giroscópico, el error de la ecuación frente a la aceleración real en p y q es de 1,65 y 1,79 rad/s²; con él baja a ≈ 0,2. También importa promediar la física en [k, k+1]: comparar con la física instantánea en k deja un error de ≈ 1,2 rad/s² incluso con datos perfectos. Es decir, el fallo no parece estar en la ecuación, aunque no se probó con ω(k) en la entrada.
 
 **¿Por qué γ = 0,1?**
 Fue el valor base; luego se barrió γ en {0,01; 0,1; 1}. El error baja cuanto menor es γ (0,372; 0,377; 0,378), lo que ya indica que la física no aporta con esta entrada.
@@ -120,12 +122,12 @@ El diseño partió de ángulos y PWM, y fue el propio resultado el que mostró q
 No lo invalida: responde a la pregunta con esa entrada. Lo que muestra es que la forma de introducir la física importa, no que la física no sirva. En el artículo base (Gu et al.) la red recibe el estado completo, incluida la velocidad angular, y ahí la PINN sí mejora de 5 a 26 %.
 
 **¿Cómo confirmas que esa es la causa y no otra?**
-Con evidencia indirecta: la ecuación es correcta (correlación 0,9999); la persistencia, que usa ω(k), da R² de 0,98 a 1,00; y la PINN no gana en ninguna prueba. **No** hice el experimento directo (añadir ω(k) y reentrenar); es el siguiente paso y lo digo así.
+Con evidencia indirecta, las tres observaciones del artículo: (1) el residuo físico de ambas redes es ≈ 40 rad/s² y está dominado por el error de datos; la PINN ni siquiera lo reduce; (2) la insensibilidad al ruido en los ángulos sugiere que las redes predicen sobre todo a partir del PWM; (3) la persistencia, que usa ω(k), da R² de 0,98 a 1,00 y supera a ambas a un paso. **No** hice el experimento directo (añadir ω(k) y reentrenar); es el siguiente paso y lo digo así.
 
 ## 4.5 Entrenamiento y estadística
 
-**¿Por qué 5 semillas?**
-Para medir la variación entre corridas. La diferencia a un paso (0,009 rad/s) equivale a unas ocho desviaciones estándar entre semillas.
+**¿Cuántas semillas usaste?**
+Cinco para la MLP y para la PINN con γ = 0,1, y tres en las demás configuraciones (barrido de γ, fracciones de datos, etc.). Sirven para medir la variación entre corridas. La diferencia a un paso (0,009 rad/s) equivale a unas ocho desviaciones estándar entre semillas.
 
 **¿Entonces la diferencia es significativa?**
 Es consistente entre semillas, pero la prueba tiene solo 16 vuelos, y la variación entre semillas no captura la variación entre vuelos. Por eso la describo como "pequeña pero consistente" y no como una diferencia definitiva. En rollout las diferencias caen dentro de la variación entre semillas.
@@ -140,7 +142,7 @@ Suponer que ω no cambia: ω̂(k+h) = ω(k). Es la línea base más simple. A 10
 No: su pérdida incluye el término físico y no es comparable con la de la MLP. La comparación justa es el MSE de validación (derecha de la figura).
 
 **¿Por qué paró tan temprano la PINN (época 25)?**
-Por la parada temprana sobre la validación: el MSE de validación de la PINN dejó de mejorar antes. No lo investigué más allá de eso.
+Se detiene tras 15 épocas sin mejorar la validación. La PINN toca su mejor validación hacia la época 10 y se corta en la 25 (27 ± 2 en promedio); la MLP sigue mejorando (54 ± 16). El artículo lo lee como coherente con la causa de diseño: el término físico le pide a la red algo inalcanzable y el entrenamiento lo paga. Es una lectura, no una prueba.
 
 ## 4.6 Resultados y honestidad
 
@@ -168,7 +170,7 @@ El STM32H723 es el objetivo, pero la medición se hizo en el ESP32-S3; el STM32H
 1 000 inferencias a 240 MHz con el temporizador interno: media 402 µs, mediana 401, p99 413, mínimo 393 y máximo 1330 µs.
 
 **¿Qué pasa con el máximo de 1330 µs?**
-Es un solo pico que no he explicado, así que no afirmo una causa. A 1 kHz el periodo es 1000 µs y el pico lo supera; por eso hay que explicarlo antes de usarlo en un lazo de 1 kHz. A 500 Hz (2000 µs) hay margen.
+Es una sola muestra entre 1 000 y no se identificó su origen. El artículo menciona como causas plausibles tareas del sistema operativo de la placa o un fallo de caché, pero no las verifiqué; si los picos se repiten, la inferencia tendría que aislarse en un núcleo dedicado. A 1 kHz el periodo es 1000 µs y el pico lo supera; por eso hay que explicarlo antes de usarlo en un lazo de 1 kHz. A 500 Hz (2000 µs) hay margen.
 
 **¿Es suficiente 402 µs para el control?**
 A 500 Hz ocupa el 20 % del periodo, y a 1 kHz el 40 % de media. Es viable en media; la decisión de integrarlo depende del pico y de que el modelo aporte algo, lo que hoy no ocurre a un paso.
