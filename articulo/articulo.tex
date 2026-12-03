@@ -39,7 +39,14 @@ modelado dinámico, cuadricóptero, redes neuronales informadas por la física, 
 %--------------------------------------------------------------------
 \section{Introducción}
 
-Los vehículos aéreos no tripulados se usan hoy en inspección, monitoreo ambiental y agricultura de precisión \cite{shakhatreh2019}, y entre las plataformas de laboratorio el marco F450 sigue siendo de las más comunes por su costo y su modularidad. Su control de actitud, sin embargo, no es trivial. Seis grados de libertad se gobiernan con cuatro motores, la dinámica es no lineal y los acoples entre ejes no son despreciables. En la práctica casi siempre se resuelve con controladores PID en cascada, cuyas ganancias se sintonizan alrededor de un punto de operación y pierden precisión cuando aparecen perturbaciones aerodinámicas, cambios de carga o dinámica de motores distinta de la nominal. Esa limitación explica el interés por controladores robustos y adaptativos \cite{ullah2022,mechali2021}.
+Los vehículos aéreos no tripulados se usan hoy en inspección, monitoreo ambiental y agricultura de precisión \cite{shakhatreh2019}, y entre las plataformas de laboratorio el marco F450 sigue siendo de las más comunes por su costo y su modularidad. Su control de actitud, sin embargo, no es trivial. Seis grados de libertad se gobiernan con cuatro motores, la dinámica es no lineal y los acoples entre ejes no son despreciables. En la práctica casi siempre se resuelve con controladores PID en cascada, cuyas ganancias se sintonizan alrededor de un punto de operación y pierden precisión cuando aparecen perturbaciones aerodinámicas, cambios de carga o dinámica de motores distinta de la nominal. Esa limitación explica el interés por controladores robustos y adaptativos \cite{ullah2022,mechali2021}. La figura~\ref{fig:lazo} muestra ese lazo y el bloque, la dinámica del dron, que un modelo aprendido pretende representar.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.92\textwidth]{figuras/fig_lazo.pdf}
+\caption{Lazo cerrado de control de actitud del F450. El bloque oscuro es la dinámica del dron (la planta), que el modelo aprendido pretende representar.}
+\label{fig:lazo}
+\end{figure*}
 
 Una alternativa es aprender la dinámica a partir de datos. Ya hay trabajos que lo hacen con redes neuronales para control de vuelo \cite{bansal2016}, con modelos NARX sobre un F450 \cite{sifuentes2024} y con controladores predictivos que incorporan un modelo aprendido \cite{torrente2021,salzmann2023,kong2025}. Dentro de esa línea, las redes informadas por la física (PINN) \cite{raissi2019} proponen una idea razonable: no tirar el conocimiento mecánico que ya se tiene y usarlo como regularizador del entrenamiento. Varios autores reportan que esto mejora la generalización en modelos de cuadricópteros \cite{gu2024,bianchi2024}.
 
