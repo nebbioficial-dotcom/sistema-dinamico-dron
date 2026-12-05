@@ -6,3 +6,32 @@ __pycache__/
 .venv/
 venv/
 resultados/experimentos/*.log
+
+# Entornos, editores y sistema operativo
+.ipynb_checkpoints/
+.idea/
+*.suo
+*.user
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*
+
+# Compilación de C y LaTeX
+*.o
+*.out
+*.exe
+*.elf
+*.bin
+articulo/*.aux
+articulo/*.bbl
+articulo/*.blg
+articulo/*.log
+articulo/*.synctex.gz
+articulo/*.fdb_latexmk
+articulo/*.fls
+articulo/*.toc
+
+# Archivos locales
+.env
+*.env

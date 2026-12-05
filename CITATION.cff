@@ -1,0 +1,37 @@
+cff-version: 1.2.0
+message: "Si utiliza este código o sus resultados, cítelo con los datos de este archivo."
+title: "Modelado dinámico de la actitud del PAE-X450: MLP vs PINN"
+type: software
+authors:
+  - given-names: "Darío Francisco"
+    family-names: "Restrepo Gutiérrez"
+    affiliation: "Universidad Nacional de Colombia, Sede La Paz"
+date-released: 2026-12-05
+version: "1.0.0"
+license: MIT
+repository-code: "https://github.com/nebbioficial-dotcom/sistema-dinamico-dron"
+abstract: >-
+  Modelado dinámico de la velocidad angular de un cuadricóptero F450 (PAE-X450)
+  con una red neuronal de caja negra (MLP) y una red informada por la física (PINN)
+  basada en las ecuaciones de Newton-Euler, entrenadas con un dataset de vuelos
+  simulados, y su exportación a microcontroladores (ESP32-S3, STM32).
+keywords:
+  - cuadricóptero
+  - F450
+  - redes neuronales
+  - PINN
+  - MLP
+  - modelado dinámico
+  - identificación de sistemas
+references:
+  - type: dataset
+    title: "Dataset de vuelo simulado del cuadricóptero PAE-X450"
+    authors:
+      - given-names: "Jesús Daniel"
+        family-names: "Jácome"
+      - given-names: "Francisco Javier"
+        family-names: "Burgos Flórez"
+    year: 2026
+    institution:
+      name: "Semillero PRIMBIO, Grupo IAM-NANO, Universidad Nacional de Colombia, Sede La Paz"
+    url: "https://github.com/JesusJacome18/PAE-Quadcopter-SIM"
