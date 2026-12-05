@@ -24,7 +24,7 @@ Entrada de 11 variables con ω_k, objetivo Δω, física de la PINN calculada de
 - [docs/EXPERIMENTOS.md](docs/EXPERIMENTOS.md): resultados de los 34 entrenamientos.
 - [docs/INFORME_ESP32S3.md](docs/INFORME_ESP32S3.md): validación y tiempos en la placa.
 - [docs/BITACORA.md](docs/BITACORA.md): registro cronológico.
-- [docs/USO_RESPONSABLE_IA.md](docs/USO_RESPONSABLE_IA.md): qué se hizo con ayuda de IA, cómo se verificó y qué falta.
+- [docs/USO_RESPONSABLE_IA.md](docs/USO_RESPONSABLE_IA.md): declaración de uso de IA.
 
 ## Estructura
 
@@ -100,9 +100,7 @@ Estimar Ω desde el PWM con el modelo lineal del ESC da un error de ~1.0 rad/s²
 
 ## Uso de inteligencia artificial
 
-Parte del código, de los informes y del artículo se redactó con ayuda de una herramienta de IA.
-Qué se hizo con ella, cómo se verificó y qué falta por comprobar está en
-[docs/USO_RESPONSABLE_IA.md](docs/USO_RESPONSABLE_IA.md).
+Se usó un asistente de IA como apoyo; ver [docs/USO_RESPONSABLE_IA.md](docs/USO_RESPONSABLE_IA.md).
 
 ## Licencia y datos
 
