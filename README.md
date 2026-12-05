@@ -107,6 +107,5 @@ Qué se hizo con ella, cómo se verificó y qué falta por comprobar está en
 ## Licencia y datos
 
 El repositorio es privado y todavía no tiene licencia. El dataset es del Semillero PRIMBIO
-(Jácome, 2026; ver `Datos/LEEME.md`), y conviene aclarar con sus autores las condiciones de uso
-antes de hacer público el repositorio. `Datos/LEEME.md` menciona archivos (`verificacion.md`,
+(Jácome, 2026; ver `Datos/LEEME.md`). `Datos/LEEME.md` menciona archivos (`verificacion.md`,
 `figuras/`, `cargar_dataset.py`) que no están en esta copia.

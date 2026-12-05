@@ -76,7 +76,7 @@ Leyenda: ✅ hecho y verificado · 🟡 hecho con diferencias o parcial · ⬜ p
 
 ## Diferencias entre la propuesta y la implementación
 
-Son puntos que conviene **ajustar en el texto de la propuesta** o justificar en el informe:
+Puntos en los que la implementación se aparta del texto de la propuesta:
 
 1. **Física, ec. (5)–(7):** falta el término giroscópico `± J_m Ω_neto (q o p) / I`. La implementación
    lo incluye porque, con los datos, reduce el error de 1.65 a 0.22 rad/s² en p.

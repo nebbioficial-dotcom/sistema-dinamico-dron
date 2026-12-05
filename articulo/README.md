@@ -35,10 +35,3 @@ python articulo/generar_figuras_extra.py
 ```
 
 Los tiempos del ESP32-S3 de la figura de tiempos están escritos como constantes en el script, tomados de `docs/INFORME_ESP32S3.md`, porque el sketch no guarda las muestras brutas.
-
-## Antes de enviar
-
-- Verificar cada referencia de `referencias.bib` contra la fuente original.
-- Confirmar el año y la forma de citar el conjunto de datos (`jacome2026`) con sus autores.
-- Confirmar que el repositorio indicado en la sección «Disponibilidad» es público.
-- Añadir correo y filiación completos del autor, y director si corresponde.

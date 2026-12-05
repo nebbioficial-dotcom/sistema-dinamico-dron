@@ -62,8 +62,6 @@ Para que nadie dé por hecho más de lo que hay:
 - **Cuantización int8** no se ha probado.
 - **Referencias del artículo.** Falta una revisión final, entrada por entrada, de las 24 que vienen
   de la propuesta, así como de los autores y la forma de citar el dataset.
-- **Artículo con la clase IEEEtran real.** Compila en Overleaf, pero falta una lectura completa de
-  todas las páginas por parte del autor.
 - **Resultados de una sola semilla.** Las curvas de aprendizaje, la dispersión, la distribución del
   error, el ejemplo de rollout y la tabla de MAE/R² usan los modelos de la semilla 0.
 
@@ -83,7 +81,7 @@ Para que nadie dé por hecho más de lo que hay:
 | Que el texto de la IA afirme resultados que el código no produjo | Las cifras se leen de archivos de resultados; la IA reportó hallazgos desfavorables en lugar de ocultarlos |
 | Referencias inventadas o mal atribuidas | Las añadidas por la IA se verificaron en línea; las demás siguen pendientes de revisión (sección 4) |
 | Código que parece correcto y no lo es | Se comparó con los resultados originales, con PyTorch y con medidas en la placa real |
-| Confundir lo que hizo la IA con lo que hizo el autor | Este documento y el agradecimiento sugerido del artículo (sección 8) |
+| Confundir lo que hizo la IA con lo que hizo el autor | Este documento y la declaración de la sección 8 |
 | Privacidad | El dataset es simulado y no contiene datos personales. No se publicaron credenciales ni claves (se buscó en el repositorio) |
 
 ## 7. Cómo reproducir sin la IA
@@ -97,16 +95,8 @@ Para que nadie dé por hecho más de lo que hay:
 Todo el código es texto plano y se puede leer, ejecutar y modificar sin la herramienta que ayudó a
 escribirlo.
 
-## 8. Declaración sugerida para el artículo y la entrega
+## 8. Declaración de uso de IA
 
 > Se usó el asistente de IA Claude (Anthropic) como apoyo en la programación, las figuras, la
 > redacción de borradores y la búsqueda de bibliografía. El autor revisó el contenido y es
 > responsable de él.
-
-Conviene confirmar con el docente o con la editorial la política de declaración de IA que aplique,
-porque varía entre instituciones y revistas, y ajustar esta declaración a ella.
-
-## 9. Actualización de este documento
-
-Si se usa IA para nuevos componentes (por ejemplo, la medición en STM32 o la cuantización int8),
-añadir una fila a la tabla de la sección 2 y actualizar la sección 4.

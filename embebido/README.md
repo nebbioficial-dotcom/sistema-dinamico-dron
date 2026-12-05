@@ -33,8 +33,7 @@ arm-none-eabi-gcc -mcpu=cortex-m7 -mfpu=fpv5-sp-d16 -mfloat-abi=hard -Os -c mode
 - Pesos en Flash: 27.4 KB. Código: 344 B. Activaciones en pila: 640 B.
 - Único símbolo externo: `tanhf`.
 
-## Pendiente
+## Trabajo futuro
 
-- Tiempo de inferencia en la placa: ejecutar `bench_stm32.c` en el STM32H723 y anotar reloj y optimización.
-- ESP32-S3: sketch de Arduino listo en `esp32s3/dron_mlp/` (ver su README). Falta cargarlo en la placa y anotar el tiempo de inferencia que muestra el monitor serie.
+- Tiempo de inferencia en el STM32H723 con `bench_stm32.c` (el ESP32-S3 ya se midió: ver `esp32s3/dron_mlp/` y `docs/INFORME_ESP32S3.md`).
 - Versión int8.
