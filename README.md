@@ -102,8 +102,46 @@ Estimar Ω desde el PWM con el modelo lineal del ESC da un error de ~1.0 rad/s²
 
 Se usó un asistente de IA como apoyo; ver [docs/USO_RESPONSABLE_IA.md](docs/USO_RESPONSABLE_IA.md).
 
-## Licencia y datos
+## Datos
 
-El repositorio es privado y todavía no tiene licencia. El dataset es del Semillero PRIMBIO
-(Jácome, 2026; ver `Datos/LEEME.md`). `Datos/LEEME.md` menciona archivos (`verificacion.md`,
-`figuras/`, `cargar_dataset.py`) que no están en esta copia.
+El dataset de `Datos/` no es parte de este trabajo. Corresponde al conjunto de 100 vuelos
+simulados del cuadricóptero PAE-X450, generado con el simulador QuadSIM-PRIMBIO por
+J. D. Jácome y F. J. Burgos Flórez (Semillero PRIMBIO, Grupo IAM-NANO, Universidad Nacional de
+Colombia, Sede La Paz). Su descripción completa está en [Datos/LEEME.md](Datos/LEEME.md) y el
+simulador con el que se puede regenerar está en
+<https://github.com/JesusJacome18/PAE-Quadcopter-SIM>.
+
+Los datos no están cubiertos por las licencias de este repositorio: los derechos pertenecen a
+sus autores y se incluyen únicamente para reproducir los resultados. Quien los use debe citarlos así:
+
+> Jácome, J. D., y Burgos Flórez, F. J. (2026). *Dataset de vuelo simulado del cuadricóptero
+> PAE-X450* [conjunto de datos], generado con QuadSIM-PRIMBIO 3.1. Semillero PRIMBIO,
+> Universidad Nacional de Colombia, Sede La Paz. https://github.com/JesusJacome18/PAE-Quadcopter-SIM
+
+## Licencia
+
+- **Código** (`dron/`, `embebido/`, scripts `.py` y `.c`): licencia MIT, ver [LICENSE](LICENSE).
+- **Artículo, documentación, figuras, presentaciones y póster** (`articulo/`, `docs/`,
+  archivos `.pdf`, `.pptx`, `.docx` e imágenes propias): licencia
+  [Creative Commons Atribución 4.0 Internacional (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/deed.es).
+- **Excepciones:** el dataset de `Datos/` (ver la sección anterior) y las imágenes de placas
+  comerciales de `Imagenes_presentacion/` (`ESP32S3_DevKitC1_espressif.png`, de Espressif, y
+  `NUCLEO-H723ZG.jpg`, de STMicroelectronics) pertenecen a sus respectivos titulares.
+
+## Cómo citar
+
+Restrepo Gutiérrez, D. F. (2026). *Modelado dinámico de la actitud del PAE-X450: MLP vs PINN*
+[software]. Universidad Nacional de Colombia, Sede La Paz.
+https://github.com/nebbioficial-dotcom/sistema-dinamico-dron
+
+```bibtex
+@software{restrepo2026dron,
+  author = {Restrepo Guti{\'e}rrez, Dar{\'i}o Francisco},
+  title  = {Modelado din{\'a}mico de la actitud del {PAE-X450}: {MLP} vs {PINN}},
+  year   = {2026},
+  url    = {https://github.com/nebbioficial-dotcom/sistema-dinamico-dron}
+}
+```
+
+Los metadatos de cita están en [CITATION.cff](CITATION.cff); GitHub los muestra en el botón
+*Cite this repository*.
