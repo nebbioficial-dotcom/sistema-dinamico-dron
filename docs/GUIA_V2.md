@@ -53,7 +53,7 @@ docs/GUIA_V2.md              esta guía
 
 Se reutilizan sin cambios `dron/datos.py` (lectura y partición 68/16/16), `dron/modelos.py` (la misma red con 11 entradas) y `dron/fisica.py` (Newton-Euler y cinemática).
 
-## 4. Cómo entrenar en tu PC
+## 4. Cómo entrenar
 
 El entorno conda es el mismo de la versión 1 (`sistema-dinamico-dron`, Python 3.11 + PyTorch). La versión 1 se entrenó en una RTX 2060 SUPER, y el código detecta CUDA automáticamente.
 
@@ -109,7 +109,7 @@ Hay dos opciones:
 
 **Tiempo estimado en la RTX 2060 SUPER**, a partir de los registros de la versión 1 (unos 6 s por época la MLP; la PINN con colocación hace dos pasadas, unos 12–15 s por época): entre 5 y 15 minutos por modelo según dónde corte el early stopping. El plan completo (25 entrenamientos) debería tomar entre 3 y 5 horas. Es una estimación: el tiempo real aparece en la consola en cada época.
 
-En Visual Studio, abre `SistemaDinamicoDron_v2.pyproj` (arranca `main_v2.py`) y pon los argumentos en *Project → Properties → Debug → Script arguments*.
+En Visual Studio se abre `SistemaDinamicoDron_v2.pyproj` (arranca `main_v2.py`) y los argumentos van en *Project → Properties → Debug → Script arguments*.
 
 ### 4.5 Qué se guarda
 
@@ -127,7 +127,7 @@ Cada ejecución crea `resultados_v2/<nombre>/` con:
 - **Rollout.** Ahora la red realimenta su propia ω, así que el error se acumula y puede crecer más que en la versión 1. En la prueba de humo (2 épocas) el rollout de 0,5–1 s diverge en p y q. Hay que ver si con el entrenamiento completo se estabiliza. **Si sigue divergiendo**, el siguiente paso es entrenar con pérdida multipaso (desenrollar 5–10 pasos en el entrenamiento), que es lo que recomiendan Rao et al. (2024). No está implementado todavía.
 - **Embebido.** La red pasa de 7 a 11 entradas (7 107 parámetros, unas 7 700 FLOPs). El costo en el STM32/ESP32 cambia muy poco, pero `embebido/exportar_c.py` habrá que adaptarlo a 11 entradas cuando se elija el modelo.
 
-## 6. Pendiente después del entrenamiento
+## 6. Trabajo posterior al entrenamiento
 
 1. Comparar `resultados_v2/principal/metricas.json` con `resultados/metricas.json` y actualizar el artículo (tabla de R²/skill, sección de métodos con la nueva entrada).
 2. Si el rollout diverge, implementar la pérdida multipaso.
