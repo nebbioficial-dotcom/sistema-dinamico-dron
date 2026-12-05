@@ -100,15 +100,15 @@ Se usó un asistente de IA como apoyo; ver [docs/USO_RESPONSABLE_IA.md](docs/USO
 
 ## Datos
 
-El dataset de `Datos/` no es parte de este trabajo. Corresponde al conjunto de 100 vuelos
-simulados del cuadricóptero PAE-X450, generado con el simulador QuadSIM-PRIMBIO por
-J. D. Jácome y F. J. Burgos Flórez (Semillero PRIMBIO, Grupo IAM-NANO, Universidad Nacional de
-Colombia, Sede La Paz). Su descripción completa está en [Datos/LEEME.md](Datos/LEEME.md) y el
+El dataset de `Datos/` corresponde al conjunto de 100 vuelos simulados del cuadricóptero
+PAE-X450, generado con el simulador QuadSIM-PRIMBIO en el Semillero PRIMBIO (Grupo IAM-NANO,
+Universidad Nacional de Colombia, Sede La Paz) por J. D. Jácome y F. J. Burgos Flórez,
+con la participación del autor de este repositorio. Su descripción completa está en [Datos/LEEME.md](Datos/LEEME.md) y el
 simulador con el que se puede regenerar está en
 <https://github.com/JesusJacome18/PAE-Quadcopter-SIM>.
 
-Los datos no están cubiertos por las licencias de este repositorio: los derechos pertenecen a
-sus autores y se incluyen únicamente para reproducir los resultados. Quien los use debe citarlos así:
+Los datos se incluyen para que los resultados puedan reproducirse. No están cubiertos por las
+licencias de este repositorio; quien los use debe citar el dataset así:
 
 > Jácome, J. D., y Burgos Flórez, F. J. (2026). *Dataset de vuelo simulado del cuadricóptero
 > PAE-X450* [conjunto de datos], generado con QuadSIM-PRIMBIO 3.1. Semillero PRIMBIO,
