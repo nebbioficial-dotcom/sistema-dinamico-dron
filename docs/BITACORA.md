@@ -197,3 +197,28 @@ Modelo: 6851 parámetros (26.8 KB en float32), ~13 376 FLOPs por pasada.
 - Pendiente sin cambios: medir en STM32H723, int8, pico de 1330 µs, revisar las 24 referencias de la
   propuesta.
 
+
+## 2026-12-06 — Plataforma de vuelo: mantener posición (firmware 0.11)
+
+Trabajo en el controlador de vuelo propio ([darestrepog/TDG](https://github.com/darestrepog/TDG)),
+donde se desplegará la red. No cambia el modelo MLP/PINN ni los resultados de los objetivos 1 a 4.
+
+- **Aplicación del PC:** gráficas en vivo en ventanas separadas (actitud, velocidad angular, altura
+  y plano XY) y corrección de la escala de las unidades en las gráficas (ángulos en centésimas de
+  grado y velocidades en décimas de grado por segundo).
+- **Análisis de un vuelo de prueba:** el control de altura rebota al arrancar los motores. La causa
+  es una perturbación del barómetro al subir las revoluciones; las correcciones previstas son
+  rechazar saltos del barómetro, ignorarlo un instante al arrancar y proteger el sensor, y luego
+  ajustar el PID de altura.
+- **Mantener posición:** con alabeo, cabeceo y guiñada en neutro, el dron debe quedarse en el mismo
+  punto aunque haya viento. Se implementó: GPS ATGM336H configurado a 10 Hz y 115200 baudios,
+  estimador horizontal (filtro complementario con GPS y acelerómetro, compensa el retardo del GPS),
+  lazo posición → velocidad → inclinación girado al cuerpo con la guiñada, modo en el enlace y
+  casilla en la aplicación.
+- **Simulación en PC** (`Tools/pruebas/test_posicion.c`, con el controlador real): a 7 m, sin viento
+  y con GPS de poco ruido, se aleja como máximo 0.8 m; con viento de 5 m/s, 1.6 m; con una racha de
+  4 m/s, 2.1 m. Con el error real del GPS (σ 1.5 m) quedan ~3 m sin viento y ~5 m con 3 m/s.
+- **Límites:** el GPS solo da unos metros de precisión; el modo no actúa sin magnetómetro calibrado;
+  las ganancias salen de la simulación y no de vuelo.
+- **Pendiente:** compilar y grabar el firmware 0.11, verificar el GPS a 10 Hz en banco sin hélices,
+  calibrar el magnetómetro, vuelo atado a baja altura, corregir el estimador de altura.

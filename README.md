@@ -14,6 +14,16 @@ Implementación de la propuesta *«Modelado Dinámico de la Actitud de un Cuadri
 > [docs/BITACORA.md](docs/BITACORA.md)). Los resultados originales se conservan en
 > `resultados_originales/`.
 
+## Plataforma de vuelo propia
+
+La red se va a desplegar en un controlador de vuelo propio, diseñado para este trabajo: la placa
+**DRON-STM32-v2.1** (STM32H723VGT6) con estación terrena (ESP32-S3 + E01) y aplicación del PC. Su
+firmware, pruebas en PC y herramientas están en el repositorio
+[darestrepog/TDG](https://github.com/darestrepog/TDG) (firmware 0.11: actitud, altura y mantener
+posición con GPS a 10 Hz, registro de vuelo en microSD). Los vuelos registrados con esa plataforma
+son la fuente prevista de datos reales para sustituir al dataset simulado (ver
+[docs/AVANCE.md](docs/AVANCE.md), diferencia 4).
+
 ## Documentación
 
 - [docs/AVANCE.md](docs/AVANCE.md): cumplimiento de los objetivos de la propuesta.

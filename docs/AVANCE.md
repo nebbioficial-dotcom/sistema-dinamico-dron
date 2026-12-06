@@ -5,7 +5,7 @@ F450 Mediante Redes Neuronales MLP y PINN Híbridas para la Mejora del Control P
 (Darío Francisco Restrepo Gutiérrez, Inteligencia Artificial 2026-2S, segunda entrega), en formato
 IEEE: `Propuesta_Proyecto_F450_Segunda_Entrega_IEEE.docx`.
 
-Última actualización: 2026-11-23. Detalle de cada paso en [BITACORA.md](BITACORA.md).
+Última actualización: 2026-12-06. Detalle de cada paso en [BITACORA.md](BITACORA.md).
 
 Leyenda: ✅ hecho y verificado · 🟡 hecho con diferencias o parcial · ⬜ pendiente
 
@@ -71,6 +71,24 @@ Leyenda: ✅ hecho y verificado · 🟡 hecho con diferencias o parcial · ⬜ p
 | ⬜ | Tiempo en STM32H723 (15–30 μs según la propuesta) | Programa listo (`embebido/bench_stm32.c`); falta ejecutarlo en la placa del dron |
 | ⬜ | Versión int8 | Sin cuantizar ni medir |
 | ⬜ | Elegir la arquitectura final (MLP o PINN) | Depende del objetivo 4 con varias semillas y del objetivo 5 |
+
+---
+
+## Plataforma de vuelo propia (firmware DRON-STM32-v2.1)
+
+La propuesta termina en un controlador PID en cascada que se quiere mejorar con el modelo dinámico
+aprendido. Para eso se construyó el controlador de vuelo sobre el que correrá la red. El código
+está en [darestrepog/TDG](https://github.com/darestrepog/TDG); aquí solo se sigue su estado.
+
+| | Punto | Estado y evidencia |
+|---|---|---|
+| ✅ | Placa, sensores y firmware (IMU a ~1.8 kHz, magnetómetro, barómetro, GPS, microSD, radio nRF24) | Medido en la placa: IMU 1791.7 Hz, 0 filas perdidas en la microSD |
+| ✅ | Estimación de actitud (Madgwick) y de altura; control de actitud y altura en cascada, failsafe | Pruebas en PC (`Tools/pruebas/` del TDG); falta ajustar los PID en vuelo atado |
+| ✅ | Estación terrena y aplicación del PC (mando por radio, telemetría, gráficas en vivo, registro del vuelo en CSV) | Funcionando |
+| 🟡 | Mantener posición (firmware 0.11): GPS a 10 Hz, estimador horizontal y lazo de posición | Implementado y simulado (22 pruebas correctas; a 7 m sin viento se aleja 0.8 m y con 5 m/s de viento 1.6 m). **No validado en vuelo**; exige magnetómetro calibrado |
+| 🟡 | Estimador de altura | Se vio en un vuelo de prueba un rebote al arrancar los motores (perturbación del barómetro); corrección pendiente |
+| ⬜ | Vuelos de prueba atados y registro en microSD como datos reales | Cierra la diferencia 4 (datos simulados frente a reales) |
+| ⬜ | Medir la inferencia de la red en el STM32H723 de esta placa | Objetivo 5 (ver arriba): `embebido/bench_stm32.c` |
 
 ---
 
